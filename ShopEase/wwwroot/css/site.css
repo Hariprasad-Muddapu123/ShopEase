@@ -1,0 +1,153 @@
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+body {
+    margin: 0;
+    background-color: #f8f9fa;
+    color: #212529;
+}
+
+main {
+    min-height: calc(100vh - 160px);
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 500;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #101820 0%, #263545 100%);
+    color: white;
+}
+
+.min-vh-50 {
+    min-height: 520px;
+}
+
+.hero-icon {
+    color: #ffc107;
+    font-size: 14rem;
+    opacity: 0.9;
+}
+
+.product-card {
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .product-card:hover {
+        transform: translateY(-7px);
+        box-shadow: 0 1rem 2rem rgba(0, 0, 0, 0.12) !important;
+    }
+
+.product-image {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+}
+
+.product-description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    min-height: 72px;
+}
+
+.product-details-image {
+    width: 100%;
+    min-height: 500px;
+    height: 100%;
+    object-fit: cover;
+}
+
+.feature-icon {
+    color: #ffc107;
+    font-size: 3rem;
+}
+
+.empty-icon {
+    color: #adb5bd;
+    font-size: 5rem;
+}
+
+.cart-image {
+    width: 70px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.admin-product-image {
+    width: 55px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.success-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    color: white;
+    background-color: #198754;
+    border-radius: 50%;
+    font-size: 3rem;
+}
+
+.card {
+    border-radius: 14px;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    border-radius: 8px;
+}
+
+.footer {
+    width: 100%;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.field-validation-error {
+    font-size: 0.875rem;
+}
+
+@media (max-width: 767px) {
+    .min-vh-50 {
+        min-height: 450px;
+    }
+
+    .hero-section h1 {
+        font-size: 2.5rem;
+    }
+
+    .product-details-image {
+        min-height: 300px;
+    }
+}

@@ -1,0 +1,167 @@
+﻿@model CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <h1 class="fw-bold">Checkout</h1>
+                <p class="text-muted">
+                    Enter your delivery information.
+                </p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4 p-lg-5">
+                    <div asp-validation-summary="ModelOnly"
+                         class="alert alert-danger">
+                    </div>
+
+                    <form asp-action="Index" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <h5 class="fw-bold mb-3">
+                            Customer Information
+                        </h5>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="CustomerName"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="CustomerName"
+                                       class="form-control" />
+
+                                <span asp-validation-for="CustomerName"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="Email"
+                                       class="form-control" />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Phone"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="Phone"
+                                       class="form-control" />
+
+                                <span asp-validation-for="Phone"
+                                      class="text-danger">
+                                </span>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <h5 class="fw-bold mb-3">Delivery Address</h5>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label asp-for="Address"
+                                       class="form-label">
+                                </label>
+
+                                <textarea asp-for="Address"
+                                          class="form-control"
+                                          rows="3">
+                                </textarea>
+
+                                <span asp-validation-for="Address"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="City"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="City"
+                                       class="form-control" />
+
+                                <span asp-validation-for="City"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="State"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="State"
+                                       class="form-control" />
+
+                                <span asp-validation-for="State"
+                                      class="text-danger">
+                                </span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="PostalCode"
+                                       class="form-label">
+                                </label>
+
+                                <input asp-for="PostalCode"
+                                       class="form-control" />
+
+                                <span asp-validation-for="PostalCode"
+                                      class="text-danger">
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-light border mt-4">
+                            <div class="d-flex justify-content-between">
+                                <strong>Amount to Pay</strong>
+
+                                <strong class="text-primary fs-5">
+                                    @Convert.ToDecimal(ViewBag.CartTotal).ToString("C", new System.Globalization.CultureInfo("en-IN"))
+                                </strong>
+                            </div>
+
+                            <small class="text-muted">
+                                Payment is simulated for this POC.
+                            </small>
+                        </div>
+
+                        <div class="d-flex justify-content-between mt-4">
+                            <a class="btn btn-outline-dark"
+                               asp-controller="Cart"
+                               asp-action="Index">
+                                Back to Cart
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-warning btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>
+                                Place Order
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
