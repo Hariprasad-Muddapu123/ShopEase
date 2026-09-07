@@ -51,16 +51,45 @@
                                 Products
                             </a>
                         </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               asp-controller="Admin"
-                               asp-action="Index">
-                                Admin
-                            </a>
-                        </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link"
+                                   asp-controller="Admin"
+                                   asp-action="Index">
+                                    Admin
+                                </a>
+                            </li>
+                        }
                     </ul>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <span class="navbar-text text-white me-3">
+                            <i class="bi bi-person-circle me-1"></i>
+                            @User.Identity.Name
+                        </span>
 
+                        <form asp-controller="Account"
+                              asp-action="Logout"
+                              method="post"
+                              class="me-2">
+                            @Html.AntiForgeryToken()
+
+                            <button type="submit"
+                                    class="btn btn-outline-light">
+                                Logout
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-outline-light me-2"
+                           asp-controller="Account"
+                           asp-action="Login">
+                            <i class="bi bi-box-arrow-in-right me-1"></i>
+                            Login
+                        </a>
+                    }
                     <a class="btn btn-warning"
                        asp-controller="Cart"
                        asp-action="Index">

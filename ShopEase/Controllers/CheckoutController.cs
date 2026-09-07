@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ShopEase.Data;
 using ShopEase.Extensions;
@@ -7,6 +9,7 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
+[Authorize]
 public class CheckoutController : Controller
 {
     private const string CartSessionKey = "ShoppingCart";
@@ -79,8 +82,16 @@ public class CheckoutController : Controller
                 product.StockQuantity -= cartItem.Quantity;
             }
 
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Challenge();
+            }
+
             var order = new Order
             {
+                UserId = userId,
                 CustomerName = checkout.CustomerName,
                 Email = checkout.Email,
                 Phone = checkout.Phone,

@@ -1,11 +1,28 @@
-﻿using ShopEase.Models;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using ShopEase.Models;
 
 namespace ShopEase.Data;
 
 public static class DbInitializer
 {
-    public static void Seed(ApplicationDbContext context)
+    public static async Task SeedAsync(
+        ApplicationDbContext context,
+        RoleManager<IdentityRole> roleManager)
     {
+        await context.Database.MigrateAsync();
+
+        string[] roles = ["Admin", "Customer"];
+
+        foreach (var roleName in roles)
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(
+                    new IdentityRole(roleName));
+            }
+        }
+
         if (context.Products.Any())
         {
             return;
@@ -76,6 +93,6 @@ public static class DbInitializer
         };
 
         context.Products.AddRange(products);
-        context.SaveChanges();
+        await context.SaveChangesAsync();
     }
 }

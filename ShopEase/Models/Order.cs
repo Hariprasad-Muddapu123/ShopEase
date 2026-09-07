@@ -8,6 +8,9 @@ public class Order
     public int Id { get; set; }
 
     [Required]
+    public string UserId { get; set; } = string.Empty;
+
+    [Required]
     [StringLength(100)]
     public string CustomerName { get; set; } = string.Empty;
 
