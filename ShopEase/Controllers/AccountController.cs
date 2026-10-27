@@ -3,21 +3,25 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using ShopEase.Models;
 using ShopEase.Services.Interfaces;
+using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
 public class AccountController : Controller
 {
     private const string GoogleProvider = "Google";
+    private const string InvalidCredentialsMessage =
+        "Invalid email or password.";
 
-    private readonly SignInManager<IdentityUser> _signInManager;
-    private readonly UserManager<IdentityUser> _userManager;
+    private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
     private readonly IUserRoleService _userRoleService;
 
     public AccountController(
-        SignInManager<IdentityUser> signInManager,
-        UserManager<IdentityUser> userManager,
+        SignInManager<ApplicationUser> signInManager,
+        UserManager<ApplicationUser> userManager,
         IUserRoleService userRoleService)
     {
         _signInManager = signInManager;
@@ -34,8 +38,130 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Home");
         }
 
-        ViewData["ReturnUrl"] = returnUrl;
-        return View();
+        return View(new LoginViewModel
+        {
+            ReturnUrl = GetSafeReturnUrl(returnUrl)
+        });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Login(LoginViewModel model)
+    {
+        model.ReturnUrl = GetSafeReturnUrl(model.ReturnUrl);
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+        var user = await _userManager.FindByEmailAsync(email);
+
+        if (user is null)
+        {
+            ModelState.AddModelError(string.Empty, InvalidCredentialsMessage);
+            return View(model);
+        }
+
+        var result = await _signInManager.PasswordSignInAsync(
+            user,
+            model.Password,
+            model.RememberMe,
+            lockoutOnFailure: true);
+
+        if (result.Succeeded)
+        {
+            return LocalRedirect(model.ReturnUrl);
+        }
+
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(
+                string.Empty,
+                "Your account is temporarily locked. Please try again later.");
+            return View(model);
+        }
+
+        ModelState.AddModelError(string.Empty, InvalidCredentialsMessage);
+        return View(model);
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult Register(string? returnUrl = null)
+    {
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        return View(new RegisterViewModel
+        {
+            ReturnUrl = GetSafeReturnUrl(returnUrl)
+        });
+    }
+
+    [HttpPost]
+    [AllowAnonymous]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Register(RegisterViewModel model)
+    {
+        model.ReturnUrl = GetSafeReturnUrl(model.ReturnUrl);
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var email = model.Email.Trim();
+
+        if (_userRoleService.IsAdminEmail(email))
+        {
+            ModelState.AddModelError(
+                nameof(model.Email),
+                "Administrator accounts must use Google sign-in.");
+            return View(model);
+        }
+
+        if (await _userManager.FindByEmailAsync(email) is not null)
+        {
+            ModelState.AddModelError(
+                nameof(model.Email),
+                "An account with this email already exists.");
+            return View(model);
+        }
+
+        var user = new ApplicationUser
+        {
+            FullName = model.FullName.Trim(),
+            UserName = email,
+            Email = email,
+            EmailConfirmed = false
+        };
+
+        var createResult = await _userManager.CreateAsync(
+            user,
+            model.Password);
+
+        if (!createResult.Succeeded)
+        {
+            AddIdentityErrors(createResult);
+            return View(model);
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(user, "Customer");
+
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            AddIdentityErrors(roleResult);
+            return View(model);
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        return LocalRedirect(model.ReturnUrl);
     }
 
     [HttpPost]
@@ -56,7 +182,7 @@ public class AccountController : Controller
         var redirectUrl = Url.Action(
             nameof(ExternalLoginCallback),
             "Account",
-            new { returnUrl });
+            new { returnUrl = GetSafeReturnUrl(returnUrl) });
 
         var properties =
             _signInManager.ConfigureExternalAuthenticationProperties(
@@ -72,12 +198,12 @@ public class AccountController : Controller
         string? returnUrl = null,
         string? remoteError = null)
     {
-        returnUrl ??= Url.Content("~/");
+        returnUrl = GetSafeReturnUrl(returnUrl);
 
         if (!string.IsNullOrWhiteSpace(remoteError))
         {
             TempData["ErrorMessage"] =
-                $"Google authentication failed: {remoteError}";
+                "Google authentication failed. Please try again.";
 
             return RedirectToAction(nameof(Login));
         }
@@ -112,7 +238,7 @@ public class AccountController : Controller
                 loginInfo.LoginProvider,
                 loginInfo.ProviderKey,
                 isPersistent: false,
-                bypassTwoFactor: true);
+                bypassTwoFactor: false);
 
         if (existingLoginResult.Succeeded)
         {
@@ -125,7 +251,10 @@ public class AccountController : Controller
                 return RedirectToAction(nameof(Login));
             }
 
-            if (!await TrySynchronizeRoleAsync(linkedUser, email))
+            if (!await TrySetFullNameAsync(
+                    linkedUser,
+                    GetExternalFullName(loginInfo.Principal, email)) ||
+                !await TrySynchronizeRoleAsync(linkedUser, email))
             {
                 await _signInManager.SignOutAsync();
                 return RedirectToAction(nameof(Login));
@@ -163,8 +292,9 @@ public class AccountController : Controller
 
         if (user is null)
         {
-            user = new IdentityUser
+            user = new ApplicationUser
             {
+                FullName = GetExternalFullName(loginInfo.Principal, email),
                 UserName = email,
                 Email = email,
                 EmailConfirmed = true
@@ -177,6 +307,12 @@ public class AccountController : Controller
                 TempData["ErrorMessage"] = FormatErrors(createResult);
                 return RedirectToAction(nameof(Login));
             }
+        }
+        else if (!await TrySetFullNameAsync(
+                     user,
+                     GetExternalFullName(loginInfo.Principal, email)))
+        {
+            return RedirectToAction(nameof(Login));
         }
 
         var userLogins = await _userManager.GetLoginsAsync(user);
@@ -221,7 +357,7 @@ public class AccountController : Controller
     }
 
     private async Task<bool> TrySynchronizeRoleAsync(
-        IdentityUser user,
+        ApplicationUser user,
         string email)
     {
         var roleResult = await _userRoleService.SynchronizeAsync(user, email);
@@ -233,6 +369,59 @@ public class AccountController : Controller
 
         TempData["ErrorMessage"] = FormatErrors(roleResult);
         return false;
+    }
+
+    private async Task<bool> TrySetFullNameAsync(
+        ApplicationUser user,
+        string fullName)
+    {
+        if (!string.IsNullOrWhiteSpace(user.FullName))
+        {
+            return true;
+        }
+
+        user.FullName = fullName;
+        var result = await _userManager.UpdateAsync(user);
+
+        if (result.Succeeded)
+        {
+            return true;
+        }
+
+        TempData["ErrorMessage"] = FormatErrors(result);
+        return false;
+    }
+
+    private string GetSafeReturnUrl(string? returnUrl)
+    {
+        return !string.IsNullOrWhiteSpace(returnUrl) &&
+               Url.IsLocalUrl(returnUrl)
+            ? returnUrl
+            : Url.Content("~/");
+    }
+
+    private void AddIdentityErrors(IdentityResult result)
+    {
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Description);
+        }
+    }
+
+    private static string GetExternalFullName(
+        ClaimsPrincipal principal,
+        string email)
+    {
+        var fullName = principal.FindFirstValue(ClaimTypes.Name)?.Trim();
+
+        if (string.IsNullOrWhiteSpace(fullName))
+        {
+            fullName = email.Split('@')[0];
+        }
+
+        return fullName.Length <= 100
+            ? fullName
+            : fullName[..100];
     }
 
     private static string FormatErrors(IdentityResult result)
