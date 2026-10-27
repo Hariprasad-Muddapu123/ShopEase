@@ -1,10 +1,7 @@
-﻿using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ShopEase.Data;
-using ShopEase.Extensions;
-using ShopEase.Models;
+using ShopEase.Services.Interfaces;
 using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
@@ -12,38 +9,38 @@ namespace ShopEase.Controllers;
 [Authorize]
 public class CheckoutController : Controller
 {
-    private const string CartSessionKey = "ShoppingCart";
+    private readonly ICartService _cartService;
+    private readonly IOrderService _orderService;
 
-    private readonly ApplicationDbContext _context;
-
-    public CheckoutController(ApplicationDbContext context)
+    public CheckoutController(
+        ICartService cartService,
+        IOrderService orderService)
     {
-        _context = context;
+        _cartService = cartService;
+        _orderService = orderService;
     }
 
     [HttpGet]
     public IActionResult Index()
     {
-        var cart = GetCart();
+        var cart = _cartService.GetCart();
 
-        if (cart.Count == 0)
+        if (cart.Items.Count == 0)
         {
             return RedirectToAction("Index", "Cart");
         }
 
-        ViewBag.CartTotal = cart.Sum(item => item.Total);
-
+        ViewBag.CartTotal = cart.GrandTotal;
         return View(new CheckoutViewModel());
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Index(
-        CheckoutViewModel checkout)
+    public async Task<IActionResult> Index(CheckoutViewModel checkout)
     {
-        var cart = GetCart();
+        var cartItems = _cartService.GetItems();
 
-        if (cart.Count == 0)
+        if (cartItems.Count == 0)
         {
             ModelState.AddModelError(
                 string.Empty,
@@ -52,88 +49,53 @@ public class CheckoutController : Controller
 
         if (!ModelState.IsValid)
         {
-            ViewBag.CartTotal = cart.Sum(item => item.Total);
+            ViewBag.CartTotal = cartItems.Sum(item => item.Total);
             return View(checkout);
         }
 
-        await using var transaction =
-            await _context.Database.BeginTransactionAsync();
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        try
+        if (string.IsNullOrWhiteSpace(userId))
         {
-            foreach (var cartItem in cart)
-            {
-                var product = await _context.Products
-                    .FirstOrDefaultAsync(product =>
-                        product.Id == cartItem.ProductId);
-
-                if (product is null ||
-                    !product.IsActive ||
-                    product.StockQuantity < cartItem.Quantity)
-                {
-                    ModelState.AddModelError(
-                        string.Empty,
-                        $"{cartItem.ProductName} does not have sufficient stock.");
-
-                    ViewBag.CartTotal = cart.Sum(item => item.Total);
-                    return View(checkout);
-                }
-
-                product.StockQuantity -= cartItem.Quantity;
-            }
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            if (string.IsNullOrWhiteSpace(userId))
-            {
-                return Challenge();
-            }
-
-            var order = new Order
-            {
-                UserId = userId,
-                CustomerName = checkout.CustomerName,
-                Email = checkout.Email,
-                Phone = checkout.Phone,
-                Address = checkout.Address,
-                City = checkout.City,
-                State = checkout.State,
-                PostalCode = checkout.PostalCode,
-                OrderDate = DateTime.UtcNow,
-                TotalAmount = cart.Sum(item => item.Total),
-                Status = "Placed",
-                OrderItems = cart.Select(item => new OrderItem
-                {
-                    ProductId = item.ProductId,
-                    ProductName = item.ProductName,
-                    Price = item.Price,
-                    Quantity = item.Quantity,
-                    Total = item.Total
-                }).ToList()
-            };
-
-            _context.Orders.Add(order);
-            await _context.SaveChangesAsync();
-            await transaction.CommitAsync();
-
-            HttpContext.Session.Remove(CartSessionKey);
-
-            return RedirectToAction(
-                nameof(Confirmation),
-                new { orderId = order.Id });
+            return Challenge();
         }
-        catch
+
+        var result = await _orderService.PlaceOrderAsync(
+            userId,
+            checkout,
+            cartItems);
+
+        if (!result.Succeeded)
         {
-            await transaction.RollbackAsync();
-            throw;
+            ModelState.AddModelError(
+                string.Empty,
+                result.ErrorMessage ?? "The order could not be placed.");
+
+            ViewBag.CartTotal = cartItems.Sum(item => item.Total);
+            return View(checkout);
         }
+
+        _cartService.Clear();
+
+        return RedirectToAction(
+            nameof(Confirmation),
+            new { orderId = result.OrderId });
     }
 
+    [HttpGet]
     public async Task<IActionResult> Confirmation(int orderId)
     {
-        var order = await _context.Orders
-            .Include(order => order.OrderItems)
-            .FirstOrDefaultAsync(order => order.Id == orderId);
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var order = await _orderService.GetOrderAsync(
+            orderId,
+            userId,
+            User.IsInRole("Admin"));
 
         if (order is null)
         {
@@ -141,11 +103,5 @@ public class CheckoutController : Controller
         }
 
         return View(order);
-    }
-
-    private List<CartItem> GetCart()
-    {
-        return HttpContext.Session
-            .GetObject<List<CartItem>>(CartSessionKey) ?? [];
     }
 }

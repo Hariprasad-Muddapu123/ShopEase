@@ -1,27 +1,23 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ShopEase.Data;
 using ShopEase.Models;
+using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Controllers;
 
 public class HomeController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IProductService _productService;
 
-    public HomeController(ApplicationDbContext context)
+    public HomeController(IProductService productService)
     {
-        _context = context;
+        _productService = productService;
     }
 
     public async Task<IActionResult> Index()
     {
-        var featuredProducts = await _context.Products
-            .Where(product => product.IsActive)
-            .OrderBy(product => product.Id)
-            .Take(4)
-            .ToListAsync();
+        var featuredProducts =
+            await _productService.GetFeaturedAsync(4);
 
         return View(featuredProducts);
     }

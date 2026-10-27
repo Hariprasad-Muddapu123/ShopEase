@@ -1,52 +1,29 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ShopEase.Data;
+using ShopEase.Services.Interfaces;
 using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
 public class ProductsController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IProductService _productService;
 
-    public ProductsController(ApplicationDbContext context)
+    public ProductsController(IProductService productService)
     {
-        _context = context;
+        _productService = productService;
     }
 
     public async Task<IActionResult> Index(
         string? searchTerm,
         string? category)
     {
-        var query = _context.Products
-            .Where(product => product.IsActive)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(searchTerm))
-        {
-            query = query.Where(product =>
-                product.Name.Contains(searchTerm) ||
-                product.Description.Contains(searchTerm));
-        }
-
-        if (!string.IsNullOrWhiteSpace(category))
-        {
-            query = query.Where(product =>
-                product.Category == category);
-        }
-
         var model = new ProductListViewModel
         {
-            Products = await query
-                .OrderBy(product => product.Name)
-                .ToListAsync(),
+            Products = await _productService.SearchAsync(
+                searchTerm,
+                category),
 
-            Categories = await _context.Products
-                .Where(product => product.IsActive)
-                .Select(product => product.Category)
-                .Distinct()
-                .OrderBy(categoryName => categoryName)
-                .ToListAsync(),
+            Categories = await _productService.GetCategoriesAsync(),
 
             SearchTerm = searchTerm ?? string.Empty,
             SelectedCategory = category ?? string.Empty
@@ -57,9 +34,7 @@ public class ProductsController : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var product = await _context.Products
-            .FirstOrDefaultAsync(product =>
-                product.Id == id && product.IsActive);
+        var product = await _productService.GetActiveByIdAsync(id);
 
         if (product is null)
         {
