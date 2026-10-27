@@ -6,6 +6,8 @@ namespace ShopEase.Services.Interfaces;
 
 public interface IOrderService
 {
+    Task<List<Order>> GetOrdersForUserAsync(string userId);
+
     Task<PlaceOrderResult> PlaceOrderAsync(
         string userId,
         CheckoutViewModel checkout,

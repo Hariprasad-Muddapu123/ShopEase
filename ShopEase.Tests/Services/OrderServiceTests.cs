@@ -191,6 +191,29 @@ public class OrderServiceTests
         Assert.Equal(0, orderRepository.UnrestrictedLookupCount);
     }
 
+    [Fact]
+    public async Task GetOrdersForUserAsync_ReturnsOnlyTheCurrentUsersOrders()
+    {
+        var orderRepository = new FakeOrderRepository
+        {
+            Orders =
+            [
+                new Order { Id = 1, UserId = "user-1" },
+                new Order { Id = 2, UserId = "user-1" }
+            ]
+        };
+
+        var service = new OrderService(
+            orderRepository,
+            new FakeProductRepository(),
+            new FakeUnitOfWork());
+
+        var orders = await service.GetOrdersForUserAsync("user-1");
+
+        Assert.Equal(2, orders.Count);
+        Assert.Equal("user-1", orderRepository.RequestedUserId);
+    }
+
     private static CheckoutViewModel CreateCheckout() => new()
     {
         CustomerName = "Test Customer",
@@ -204,7 +227,7 @@ public class OrderServiceTests
 
     private sealed class FakeOrderRepository : IOrderRepository
     {
-        public List<Order> Orders { get; } = [];
+        public List<Order> Orders { get; init; } = [];
 
         public Order? OwnedOrder { get; init; }
 
@@ -214,12 +237,17 @@ public class OrderServiceTests
 
         public int UnrestrictedLookupCount { get; private set; }
 
+        public string? RequestedUserId { get; private set; }
+
         public Task<List<Order>> GetAllAsync() =>
             Task.FromResult(Orders);
 
-        public Task<List<Order>> GetByUserIdAsync(string userId) =>
-            Task.FromResult(
+        public Task<List<Order>> GetByUserIdAsync(string userId)
+        {
+            RequestedUserId = userId;
+            return Task.FromResult(
                 Orders.Where(order => order.UserId == userId).ToList());
+        }
 
         public Task<Order?> GetByIdAsync(int orderId)
         {
