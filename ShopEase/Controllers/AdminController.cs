@@ -1,26 +1,23 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ShopEase.Data;
 using ShopEase.Models;
+using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Controllers;
 
 [Authorize(Roles = "Admin")]
 public class AdminController : Controller
 {
-    private readonly ApplicationDbContext _context;
+    private readonly IProductService _productService;
 
-    public AdminController(ApplicationDbContext context)
+    public AdminController(IProductService productService)
     {
-        _context = context;
+        _productService = productService;
     }
 
     public async Task<IActionResult> Index()
     {
-        var products = await _context.Products
-            .OrderByDescending(product => product.Id)
-            .ToListAsync();
+        var products = await _productService.GetAllAsync();
 
         return View(products);
     }
@@ -43,8 +40,7 @@ public class AdminController : Controller
             return View(product);
         }
 
-        _context.Products.Add(product);
-        await _context.SaveChangesAsync();
+        await _productService.AddAsync(product);
 
         TempData["SuccessMessage"] = "Product created successfully.";
 
@@ -54,7 +50,7 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(int id)
     {
-        var product = await _context.Products.FindAsync(id);
+        var product = await _productService.GetByIdAsync(id);
 
         if (product is null)
         {
@@ -80,8 +76,12 @@ public class AdminController : Controller
             return View(product);
         }
 
-        _context.Products.Update(product);
-        await _context.SaveChangesAsync();
+        var updated = await _productService.UpdateAsync(id, product);
+
+        if (!updated)
+        {
+            return NotFound();
+        }
 
         TempData["SuccessMessage"] = "Product updated successfully.";
 
@@ -92,13 +92,8 @@ public class AdminController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
-        var product = await _context.Products.FindAsync(id);
-
-        if (product is not null)
+        if (await _productService.DeleteAsync(id))
         {
-            _context.Products.Remove(product);
-            await _context.SaveChangesAsync();
-
             TempData["SuccessMessage"] = "Product deleted successfully.";
         }
 

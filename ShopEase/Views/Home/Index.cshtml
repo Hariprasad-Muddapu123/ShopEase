@@ -29,11 +29,14 @@
                     Start Shopping
                 </a>
 
-                <a class="btn btn-outline-light btn-lg"
-                   asp-controller="Admin"
-                   asp-action="Index">
-                    Manage Products
-                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-outline-light btn-lg"
+                       asp-controller="Admin"
+                       asp-action="Index">
+                        Manage Products
+                    </a>
+                }
             </div>
 
             <div class="col-lg-5 text-center d-none d-lg-block">

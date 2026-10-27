@@ -3,4 +3,5 @@
     <File Path=".gitignore" />
   </Folder>
   <Project Path="ShopEase/ShopEase.csproj" />
+  <Project Path="ShopEase.Tests/ShopEase.Tests.csproj" />
 </Solution>
