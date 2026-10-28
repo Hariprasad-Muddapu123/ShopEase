@@ -214,6 +214,76 @@ public class OrderServiceTests
         Assert.Equal("user-1", orderRepository.RequestedUserId);
     }
 
+    [Fact]
+    public async Task UpdateOrderStatusAsync_CancellingPlacedOrder_RestoresStock()
+    {
+        var product = new Product
+        {
+            Id = 5,
+            Name = "Smart Watch",
+            StockQuantity = 3,
+            IsActive = true
+        };
+        var order = new Order
+        {
+            Id = 22,
+            UserId = "user-1",
+            Status = OrderStatuses.Placed,
+            OrderItems =
+            [
+                new OrderItem
+                {
+                    ProductId = product.Id,
+                    Quantity = 2
+                }
+            ]
+        };
+        var orderRepository = new FakeOrderRepository
+        {
+            AnyOrder = order
+        };
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new OrderService(
+            orderRepository,
+            new FakeProductRepository(product),
+            unitOfWork);
+
+        var result = await service.UpdateOrderStatusAsync(
+            order.Id,
+            OrderStatuses.Cancelled);
+
+        Assert.True(result.Succeeded);
+        Assert.Equal(OrderStatuses.Cancelled, order.Status);
+        Assert.Equal(5, product.StockQuantity);
+        Assert.Equal(1, unitOfWork.SaveCount);
+        Assert.True(unitOfWork.Transaction.Committed);
+    }
+
+    [Fact]
+    public async Task UpdateOrderStatusAsync_RejectsInvalidTransition()
+    {
+        var order = new Order
+        {
+            Id = 23,
+            UserId = "user-1",
+            Status = OrderStatuses.Delivered
+        };
+        var unitOfWork = new FakeUnitOfWork();
+        var service = new OrderService(
+            new FakeOrderRepository { AnyOrder = order },
+            new FakeProductRepository(),
+            unitOfWork);
+
+        var result = await service.UpdateOrderStatusAsync(
+            order.Id,
+            OrderStatuses.Cancelled);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(OrderStatuses.Delivered, order.Status);
+        Assert.Equal(0, unitOfWork.SaveCount);
+        Assert.True(unitOfWork.Transaction.RolledBack);
+    }
+
     private static CheckoutViewModel CreateCheckout() => new()
     {
         CustomerName = "Test Customer",
@@ -328,6 +398,20 @@ public class OrderServiceTests
             }
 
             product.StockQuantity -= quantity;
+            return Task.FromResult(true);
+        }
+
+        public Task<bool> TryIncreaseStockAsync(
+            int productId,
+            int quantity)
+        {
+            if (!_products.TryGetValue(productId, out var product) ||
+                quantity <= 0)
+            {
+                return Task.FromResult(false);
+            }
+
+            product.StockQuantity += quantity;
             return Task.FromResult(true);
         }
 

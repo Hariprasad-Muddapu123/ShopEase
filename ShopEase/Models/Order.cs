@@ -41,7 +41,7 @@ public class Order
     [Column(TypeName = "decimal(18,2)")]
     public decimal TotalAmount { get; set; }
 
-    public string Status { get; set; } = "Placed";
+    public string Status { get; set; } = OrderStatuses.Placed;
 
     public List<OrderItem> OrderItems { get; set; } = [];
 }

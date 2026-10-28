@@ -35,6 +35,16 @@
         <div class="row g-4">
             @foreach (var order in Model)
             {
+                var statusClass = order.Status switch
+                {
+                    OrderStatuses.Placed => "text-bg-warning",
+                    OrderStatuses.Processing => "text-bg-primary",
+                    OrderStatuses.Shipped => "text-bg-info",
+                    OrderStatuses.Delivered => "text-bg-success",
+                    OrderStatuses.Cancelled => "text-bg-danger",
+                    _ => "text-bg-secondary"
+                };
+
                 <div class="col-12">
                     <div class="card border-0 shadow-sm">
                         <div class="card-body p-4">
@@ -48,7 +58,7 @@
                                 </div>
 
                                 <div class="text-md-end">
-                                    <span class="badge text-bg-success">@order.Status</span>
+                                    <span class="badge @statusClass">@order.Status</span>
                                     <div class="fw-bold text-primary fs-5 mt-2">
                                         @order.TotalAmount.ToString("C", currency)
                                     </div>

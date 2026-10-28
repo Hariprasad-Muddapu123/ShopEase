@@ -27,6 +27,11 @@ public class OrderService : IOrderService
         return _orderRepository.GetByUserIdAsync(userId);
     }
 
+    public Task<List<Order>> GetAllOrdersAsync()
+    {
+        return _orderRepository.GetAllAsync();
+    }
+
     public async Task<PlaceOrderResult> PlaceOrderAsync(
         string userId,
         CheckoutViewModel checkout,
@@ -98,7 +103,7 @@ public class OrderService : IOrderService
                 PostalCode = checkout.PostalCode,
                 OrderDate = DateTime.UtcNow,
                 TotalAmount = orderItems.Sum(item => item.Total),
-                Status = "Placed",
+                Status = OrderStatuses.Placed,
                 OrderItems = orderItems
             };
 
@@ -123,5 +128,66 @@ public class OrderService : IOrderService
         return canViewAllOrders
             ? _orderRepository.GetByIdAsync(orderId)
             : _orderRepository.GetByIdAndUserIdAsync(orderId, userId);
+    }
+
+    public async Task<UpdateOrderStatusResult> UpdateOrderStatusAsync(
+        int orderId,
+        string status)
+    {
+        if (!OrderStatuses.All.Contains(status))
+        {
+            return UpdateOrderStatusResult.Failure("Invalid order status.");
+        }
+
+        await using var transaction =
+            await _unitOfWork.BeginTransactionAsync();
+
+        try
+        {
+            var order = await _orderRepository.GetByIdAsync(orderId);
+
+            if (order is null)
+            {
+                await transaction.RollbackAsync();
+                return UpdateOrderStatusResult.Failure("Order not found.");
+            }
+
+            if (!OrderStatuses.CanTransition(order.Status, status))
+            {
+                await transaction.RollbackAsync();
+                return UpdateOrderStatusResult.Failure(
+                    $"An order with status '{order.Status}' cannot be changed to '{status}'.");
+            }
+
+            if (status == OrderStatuses.Cancelled)
+            {
+                foreach (var item in order.OrderItems)
+                {
+                    var stockRestored =
+                        await _productRepository.TryIncreaseStockAsync(
+                            item.ProductId,
+                            item.Quantity);
+
+                    if (!stockRestored)
+                    {
+                        await transaction.RollbackAsync();
+                        return UpdateOrderStatusResult.Failure(
+                            "Unable to restore stock for this order.");
+                    }
+                }
+            }
+
+            order.Status = status;
+            _orderRepository.Update(order);
+            await _unitOfWork.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            return UpdateOrderStatusResult.Success();
+        }
+        catch
+        {
+            await transaction.RollbackAsync();
+            throw;
+        }
     }
 }

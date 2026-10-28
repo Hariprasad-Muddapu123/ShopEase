@@ -129,6 +129,25 @@ public class ProductRepository : IProductRepository
         return affectedRows == 1;
     }
 
+    public async Task<bool> TryIncreaseStockAsync(
+        int productId,
+        int quantity)
+    {
+        if (quantity <= 0)
+        {
+            return false;
+        }
+
+        var affectedRows = await _context.Products
+            .Where(product => product.Id == productId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(
+                    product => product.StockQuantity,
+                    product => product.StockQuantity + quantity));
+
+        return affectedRows == 1;
+    }
+
     public async Task AddAsync(Product product)
     {
         await _context.Products.AddAsync(product);

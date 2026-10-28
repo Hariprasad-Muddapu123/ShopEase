@@ -13,11 +13,19 @@
             </p>
         </div>
 
-        <a class="btn btn-warning"
-           asp-action="Create">
-            <i class="bi bi-plus-lg me-1"></i>
-            Add Product
-        </a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-dark"
+               asp-action="Orders">
+                <i class="bi bi-receipt me-1"></i>
+                Manage Orders
+            </a>
+
+            <a class="btn btn-warning"
+               asp-action="Create">
+                <i class="bi bi-plus-lg me-1"></i>
+                Add Product
+            </a>
+        </div>
     </div>
 
     <div class="card border-0 shadow-sm">
