@@ -11,17 +11,20 @@ public class CheckoutController : Controller
 {
     private readonly ICartService _cartService;
     private readonly IOrderService _orderService;
+    private readonly IProfileService _profileService;
 
     public CheckoutController(
         ICartService cartService,
-        IOrderService orderService)
+        IOrderService orderService,
+        IProfileService profileService)
     {
         _cartService = cartService;
         _orderService = orderService;
+        _profileService = profileService;
     }
 
     [HttpGet]
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
         var cart = _cartService.GetCart();
 
@@ -30,8 +33,17 @@ public class CheckoutController : Controller
             return RedirectToAction("Index", "Cart");
         }
 
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var checkout = await _profileService.GetCheckoutDefaultsAsync(userId)
+            ?? new CheckoutViewModel();
+
         ViewBag.CartTotal = cart.GrandTotal;
-        return View(new CheckoutViewModel());
+        return View(checkout);
     }
 
     [HttpPost]

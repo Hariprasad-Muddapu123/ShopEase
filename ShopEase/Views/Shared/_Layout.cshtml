@@ -78,6 +78,21 @@
                                 aria-labelledby="profileMenu">
                                 <li>
                                     <a class="dropdown-item"
+                                       asp-controller="Profile"
+                                       asp-action="Index">
+                                        <i class="bi bi-person me-2"></i>My Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Profile"
+                                       asp-action="Addresses">
+                                        <i class="bi bi-geo-alt me-2"></i>Saved Addresses
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item"
                                        asp-controller="Orders"
                                        asp-action="Index">
                                         <i class="bi bi-receipt me-2"></i>My Orders

@@ -1,0 +1,19 @@
+@model SavedAddressViewModel
+@{
+    ViewData["Title"] = "Edit Saved Address";
+}
+
+<div class="container py-4"><div class="row justify-content-center"><div class="col-lg-8">
+    <h1 class="h3 mb-4">Edit Saved Address</h1>
+    <div class="card shadow-sm"><div class="card-body p-4">
+        <form asp-action="EditAddress" asp-route-id="@Model.Id" method="post" novalidate>
+            <partial name="_AddressFields" model="Model" />
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a class="btn btn-outline-secondary" asp-action="Addresses">Cancel</a>
+            </div>
+        </form>
+    </div></div>
+</div></div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
