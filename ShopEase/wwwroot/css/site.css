@@ -134,6 +134,31 @@ main {
     display: none;
 }
 
+.auth-icon {
+    font-size: 4.5rem;
+    line-height: 1;
+}
+
+.auth-divider {
+    display: flex;
+    align-items: center;
+    color: #6c757d;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    flex: 1;
+    height: 1px;
+    background-color: #dee2e6;
+    content: "";
+}
+
+.auth-divider span {
+    padding: 0 0.75rem;
+}
+
 .field-validation-error {
     font-size: 0.875rem;
 }

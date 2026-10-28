@@ -1,0 +1,82 @@
+@model IReadOnlyCollection<Order>
+
+@{
+    ViewData["Title"] = "My Orders";
+    var currency = new System.Globalization.CultureInfo("en-IN");
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">My Orders</h1>
+            <p class="text-muted mb-0">Review your completed ShopEase orders.</p>
+        </div>
+
+        <a class="btn btn-outline-dark" asp-controller="Products" asp-action="Index">
+            <i class="bi bi-bag me-1"></i> Continue Shopping
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-receipt empty-icon"></i>
+                <h2 class="h4 fw-bold mt-3">No orders yet</h2>
+                <p class="text-muted">Your completed orders will appear here.</p>
+                <a class="btn btn-warning" asp-controller="Products" asp-action="Index">
+                    Browse Products
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var order in Model)
+            {
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-3">
+                                <div>
+                                    <span class="text-muted small">Order Number</span>
+                                    <h2 class="h5 mb-1">#@order.Id.ToString("D6")</h2>
+                                    <span class="text-muted small">
+                                        @order.OrderDate.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                </div>
+
+                                <div class="text-md-end">
+                                    <span class="badge text-bg-success">@order.Status</span>
+                                    <div class="fw-bold text-primary fs-5 mt-2">
+                                        @order.TotalAmount.ToString("C", currency)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="border-top pt-3">
+                                @foreach (var item in order.OrderItems)
+                                {
+                                    <div class="d-flex justify-content-between gap-3 mb-2">
+                                        <span>@item.ProductName <span class="text-muted">x @item.Quantity</span></span>
+                                        <span class="text-nowrap">@item.Total.ToString("C", currency)</span>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="mt-3">
+                                <a class="btn btn-sm btn-outline-dark"
+                                   asp-controller="Checkout"
+                                   asp-action="Confirmation"
+                                   asp-route-orderId="@order.Id">
+                                    View Order Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

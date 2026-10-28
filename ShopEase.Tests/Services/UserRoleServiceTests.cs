@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ShopEase.Data;
+using ShopEase.Models;
 using ShopEase.Services;
 
 namespace ShopEase.Tests.Services;
@@ -13,11 +14,12 @@ public class UserRoleServiceTests
     public async Task SynchronizeAsync_PromotesConfiguredAdminAndRemovesCustomerRole()
     {
         await using var provider = CreateProvider("admin@example.com");
-        var userManager = provider.GetRequiredService<UserManager<IdentityUser>>();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
         await CreateRolesAsync(provider);
 
-        var user = new IdentityUser
+        var user = new ApplicationUser
         {
+            FullName = "Admin User",
             UserName = "admin@example.com",
             Email = "admin@example.com"
         };
@@ -42,11 +44,12 @@ public class UserRoleServiceTests
     public async Task SynchronizeAsync_DemotesStaleAdminAndAddsCustomerRole()
     {
         await using var provider = CreateProvider("new-admin@example.com");
-        var userManager = provider.GetRequiredService<UserManager<IdentityUser>>();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
         await CreateRolesAsync(provider);
 
-        var user = new IdentityUser
+        var user = new ApplicationUser
         {
+            FullName = "Former Admin",
             UserName = "former-admin@example.com",
             Email = "former-admin@example.com"
         };
@@ -73,11 +76,12 @@ public class UserRoleServiceTests
         await using var provider = CreateProvider(
             "first-admin@example.com",
             "second-admin@example.com");
-        var userManager = provider.GetRequiredService<UserManager<IdentityUser>>();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
         await CreateRolesAsync(provider);
 
-        var user = new IdentityUser
+        var user = new ApplicationUser
         {
+            FullName = "Second Admin",
             UserName = "second-admin@example.com",
             Email = "second-admin@example.com"
         };
@@ -115,7 +119,7 @@ public class UserRoleServiceTests
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseInMemoryDatabase(Guid.NewGuid().ToString()));
         services
-            .AddIdentityCore<IdentityUser>()
+            .AddIdentityCore<ApplicationUser>()
             .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
 

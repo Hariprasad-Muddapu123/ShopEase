@@ -22,6 +22,11 @@ public class OrderService : IOrderService
         _unitOfWork = unitOfWork;
     }
 
+    public Task<List<Order>> GetOrdersForUserAsync(string userId)
+    {
+        return _orderRepository.GetByUserIdAsync(userId);
+    }
+
     public async Task<PlaceOrderResult> PlaceOrderAsync(
         string userId,
         CheckoutViewModel checkout,

@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using ShopEase.Models;
 
 namespace ShopEase.Data;
@@ -10,8 +9,6 @@ public static class DbInitializer
         ApplicationDbContext context,
         RoleManager<IdentityRole> roleManager)
     {
-        await context.Database.MigrateAsync();
-
         string[] roles = ["Admin", "Customer"];
 
         foreach (var roleName in roles)

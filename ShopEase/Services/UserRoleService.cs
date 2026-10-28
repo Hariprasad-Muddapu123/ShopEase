@@ -1,20 +1,21 @@
 using Microsoft.AspNetCore.Identity;
+using ShopEase.Models;
 using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Services;
 
 public class UserRoleService(
-    UserManager<IdentityUser> userManager,
+    UserManager<ApplicationUser> userManager,
     IConfiguration configuration) : IUserRoleService
 {
     private const string AdminRole = "Admin";
     private const string CustomerRole = "Customer";
 
-    private readonly UserManager<IdentityUser> _userManager = userManager;
+    private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly IConfiguration _configuration = configuration;
 
     public async Task<IdentityResult> SynchronizeAsync(
-        IdentityUser user,
+        ApplicationUser user,
         string email)
     {
         if (string.IsNullOrWhiteSpace(email))
@@ -26,18 +27,7 @@ public class UserRoleService(
             });
         }
 
-        var normalizedEmail = email.Trim();
-        var adminEmails = _configuration
-            .GetSection("AdminUser:Emails")
-            .Get<string[]>() ?? [];
-
-        var shouldBeAdmin = adminEmails.Any(adminEmail =>
-            !string.IsNullOrWhiteSpace(adminEmail) &&
-            string.Equals(
-                normalizedEmail,
-                adminEmail.Trim(),
-                StringComparison.OrdinalIgnoreCase));
-
+        var shouldBeAdmin = IsAdminEmail(email);
         var requiredRole = shouldBeAdmin ? AdminRole : CustomerRole;
         var obsoleteRole = shouldBeAdmin ? CustomerRole : AdminRole;
 
@@ -66,5 +56,25 @@ public class UserRoleService(
         }
 
         return IdentityResult.Success;
+    }
+
+    public bool IsAdminEmail(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return false;
+        }
+
+        var normalizedEmail = email.Trim();
+        var adminEmails = _configuration
+            .GetSection("AdminUser:Emails")
+            .Get<string[]>() ?? [];
+
+        return adminEmails.Any(adminEmail =>
+            !string.IsNullOrWhiteSpace(adminEmail) &&
+            string.Equals(
+                normalizedEmail,
+                adminEmail.Trim(),
+                StringComparison.OrdinalIgnoreCase));
     }
 }
