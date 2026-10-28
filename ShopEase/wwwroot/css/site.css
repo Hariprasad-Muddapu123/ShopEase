@@ -130,6 +130,14 @@ main {
     width: 100%;
 }
 
+.notification-toasts {
+    position: fixed;
+    top: 4.5rem;
+    right: 0;
+    z-index: 1080;
+    width: min(360px, 100%);
+}
+
 .validation-summary-valid {
     display: none;
 }
