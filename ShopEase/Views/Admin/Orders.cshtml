@@ -1,0 +1,83 @@
+@model IReadOnlyCollection<Order>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+    var currency = new System.Globalization.CultureInfo("en-IN");
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">Order Management</h1>
+            <p class="text-muted mb-0">Review and process customer orders.</p>
+        </div>
+
+        <a class="btn btn-outline-dark" asp-action="Index">
+            <i class="bi bi-box-seam me-1"></i> Manage Products
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-receipt empty-icon"></i>
+                <h2 class="h4 fw-bold mt-3">No orders yet</h2>
+                <p class="text-muted mb-0">New customer orders will appear here.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Order</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Items</th>
+                            <th>Status</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            var statusClass = order.Status switch
+                            {
+                                OrderStatuses.Placed => "text-bg-warning",
+                                OrderStatuses.Processing => "text-bg-primary",
+                                OrderStatuses.Shipped => "text-bg-info",
+                                OrderStatuses.Delivered => "text-bg-success",
+                                OrderStatuses.Cancelled => "text-bg-danger",
+                                _ => "text-bg-secondary"
+                            };
+
+                            <tr>
+                                <td class="fw-semibold">#@order.Id.ToString("D6")</td>
+                                <td>
+                                    <div>@order.CustomerName</div>
+                                    <small class="text-muted">@order.Email</small>
+                                </td>
+                                <td>@order.OrderDate.ToLocalTime().ToString("dd MMM yyyy")</td>
+                                <td>@order.OrderItems.Sum(item => item.Quantity)</td>
+                                <td><span class="badge @statusClass">@order.Status</span></td>
+                                <td class="text-end">@order.TotalAmount.ToString("C", currency)</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-primary"
+                                       asp-action="OrderDetails"
+                                       asp-route-id="@order.Id">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

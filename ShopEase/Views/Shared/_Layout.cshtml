@@ -78,6 +78,21 @@
                                 aria-labelledby="profileMenu">
                                 <li>
                                     <a class="dropdown-item"
+                                       asp-controller="Profile"
+                                       asp-action="Index">
+                                        <i class="bi bi-person me-2"></i>My Profile
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-controller="Profile"
+                                       asp-action="Addresses">
+                                        <i class="bi bi-geo-alt me-2"></i>Saved Addresses
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item"
                                        asp-controller="Orders"
                                        asp-action="Index">
                                         <i class="bi bi-receipt me-2"></i>My Orders
@@ -124,35 +139,47 @@
         </nav>
     </header>
 
-    <main>
+    <div class="toast-container notification-toasts p-3">
         @if (TempData["SuccessMessage"] is not null)
         {
-            <div class="container mt-3">
-                <div class="alert alert-success alert-dismissible fade show">
-                    @TempData["SuccessMessage"]
-
+            <div class="toast align-items-center text-bg-success border-0"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true"
+                 data-bs-delay="4000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+                    </div>
                     <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert">
-                    </button>
+                            class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"
+                            aria-label="Close"></button>
                 </div>
             </div>
         }
 
         @if (TempData["ErrorMessage"] is not null)
         {
-            <div class="container mt-3">
-                <div class="alert alert-danger alert-dismissible fade show">
-                    @TempData["ErrorMessage"]
-
+            <div class="toast align-items-center text-bg-danger border-0"
+                 role="alert"
+                 aria-live="assertive"
+                 aria-atomic="true"
+                 data-bs-autohide="false">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+                    </div>
                     <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert">
-                    </button>
+                            class="btn-close btn-close-white me-2 m-auto"
+                            data-bs-dismiss="toast"
+                            aria-label="Close"></button>
                 </div>
             </div>
         }
+    </div>
 
+    <main>
         @RenderBody()
     </main>
 
@@ -170,6 +197,11 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.notification-toasts .toast').forEach(toast => {
+            bootstrap.Toast.getOrCreateInstance(toast).show();
+        });
+    </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,0 +1,69 @@
+@model IReadOnlyCollection<SavedAddress>
+@{
+    ViewData["Title"] = "Saved Addresses";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Saved Addresses</h1>
+            <p class="text-muted mb-0">Your default address is automatically filled in at checkout.</p>
+        </div>
+        <a class="btn btn-primary" asp-action="CreateAddress">
+            <i class="bi bi-plus-lg me-1"></i>Add Address
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-geo-alt fs-1 text-muted"></i>
+                <h2 class="h5 mt-3">No saved addresses yet</h2>
+                <p class="text-muted">Add an address to make checkout faster.</p>
+                <a class="btn btn-primary" asp-action="CreateAddress">Add your first address</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var address in Model)
+            {
+                <div class="col-md-6 col-xl-4">
+                    <div class="card shadow-sm h-100 @(address.IsDefault ? "border-primary" : string.Empty)">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <h2 class="h5 mb-3">@address.Label</h2>
+                                @if (address.IsDefault)
+                                {
+                                    <span class="badge text-bg-primary">Default</span>
+                                }
+                            </div>
+                            <address class="mb-4">
+                                <strong>@address.RecipientName</strong><br />
+                                @address.AddressLine<br />
+                                @address.City, @address.State @address.PostalCode<br />
+                                <span>@address.Phone</span>
+                            </address>
+                            <div class="mt-auto d-flex flex-wrap gap-2">
+                                <a class="btn btn-sm btn-outline-primary" asp-action="EditAddress" asp-route-id="@address.Id">Edit</a>
+                                @if (!address.IsDefault)
+                                {
+                                    <form asp-action="SetDefaultAddress" asp-route-id="@address.Id" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Set default</button>
+                                    </form>
+                                }
+                                <form asp-action="DeleteAddress" asp-route-id="@address.Id" method="post" onsubmit="return confirm('Delete this saved address?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <a class="btn btn-link px-0 mt-4" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Back to Profile</a>
+</div>

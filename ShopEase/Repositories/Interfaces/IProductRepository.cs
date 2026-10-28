@@ -24,6 +24,8 @@ public interface IProductRepository
 
     Task<bool> TryDecreaseStockAsync(int productId, int quantity);
 
+    Task<bool> TryIncreaseStockAsync(int productId, int quantity);
+
     Task AddAsync(Product product);
 
     void Update(Product product);

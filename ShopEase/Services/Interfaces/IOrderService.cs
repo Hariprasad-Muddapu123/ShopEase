@@ -8,6 +8,8 @@ public interface IOrderService
 {
     Task<List<Order>> GetOrdersForUserAsync(string userId);
 
+    Task<List<Order>> GetAllOrdersAsync();
+
     Task<PlaceOrderResult> PlaceOrderAsync(
         string userId,
         CheckoutViewModel checkout,
@@ -17,4 +19,8 @@ public interface IOrderService
         int orderId,
         string userId,
         bool canViewAllOrders);
+
+    Task<UpdateOrderStatusResult> UpdateOrderStatusAsync(
+        int orderId,
+        string status);
 }

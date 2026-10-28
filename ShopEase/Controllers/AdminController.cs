@@ -9,10 +9,14 @@ namespace ShopEase.Controllers;
 public class AdminController : Controller
 {
     private readonly IProductService _productService;
+    private readonly IOrderService _orderService;
 
-    public AdminController(IProductService productService)
+    public AdminController(
+        IProductService productService,
+        IOrderService orderService)
     {
         _productService = productService;
+        _orderService = orderService;
     }
 
     public async Task<IActionResult> Index()
@@ -20,6 +24,47 @@ public class AdminController : Controller
         var products = await _productService.GetAllAsync();
 
         return View(products);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Orders()
+    {
+        var orders = await _orderService.GetAllOrdersAsync();
+        return View(orders);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> OrderDetails(int id)
+    {
+        var order = await _orderService.GetOrderAsync(
+            id,
+            string.Empty,
+            canViewAllOrders: true);
+
+        if (order is null)
+        {
+            return NotFound();
+        }
+
+        return View(order);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateOrderStatus(int id, string status)
+    {
+        var result = await _orderService.UpdateOrderStatusAsync(id, status);
+
+        if (!result.Succeeded)
+        {
+            TempData["ErrorMessage"] = result.ErrorMessage;
+        }
+        else
+        {
+            TempData["SuccessMessage"] = "Order status updated successfully.";
+        }
+
+        return RedirectToAction(nameof(OrderDetails), new { id });
     }
 
     [HttpGet]
