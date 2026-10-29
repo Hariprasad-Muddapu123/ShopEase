@@ -97,6 +97,24 @@
                                             </td>
 
                                             <td>
+                                                <div class="d-flex gap-2">
+                                                @if (User.Identity?.IsAuthenticated == true)
+                                                {
+                                                    <form asp-action="MoveToWishlist" method="post">
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="productId"
+                                                               value="@item.ProductId" />
+
+                                                        <button class="btn btn-sm btn-outline-danger"
+                                                                type="submit"
+                                                                title="Move to Wishlist"
+                                                                aria-label="Move @item.ProductName to Wishlist">
+                                                            <i class="bi bi-heart"></i>
+                                                        </button>
+                                                    </form>
+                                                }
                                                 <form asp-action="Remove" method="post">
                                                     @Html.AntiForgeryToken()
 
@@ -110,6 +128,7 @@
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
+                                                </div>
                                             </td>
                                         </tr>
                                     }

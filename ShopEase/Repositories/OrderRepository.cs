@@ -55,6 +55,14 @@ public class OrderRepository : IOrderRepository
                 order.UserId == userId);
     }
 
+    public Task<bool> HasDeliveredProductAsync(string userId, int productId)
+    {
+        return _context.Orders.AnyAsync(order =>
+            order.UserId == userId &&
+            order.Status == OrderStatuses.Delivered &&
+            order.OrderItems.Any(item => item.ProductId == productId));
+    }
+
     public async Task AddAsync(Order order)
     {
         await _context.Orders.AddAsync(order);

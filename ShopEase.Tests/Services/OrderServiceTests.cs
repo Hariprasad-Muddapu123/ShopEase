@@ -333,6 +333,14 @@ public class OrderServiceTests
             return Task.FromResult(OwnedOrder);
         }
 
+        public Task<bool> HasDeliveredProductAsync(string userId, int productId)
+        {
+            return Task.FromResult(Orders.Any(order =>
+                order.UserId == userId &&
+                order.Status == OrderStatuses.Delivered &&
+                order.OrderItems.Any(item => item.ProductId == productId)));
+        }
+
         public Task AddAsync(Order order)
         {
             order.Id = 101;

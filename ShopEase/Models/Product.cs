@@ -32,6 +32,6 @@ public class Product
     [Display(Name = "Image URL")]
     public string ImageUrl { get; set; } = string.Empty;
 
-    [Display(Name = "Available")]
+    [Display(Name = "Visible to customers")]
     public bool IsActive { get; set; } = true;
 }
