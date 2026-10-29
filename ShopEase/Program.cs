@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ShopEase.Data;
+using ShopEase.Middleware;
 using ShopEase.Models;
 using ShopEase.Repositories;
 using ShopEase.Repositories.Interfaces;
@@ -94,9 +95,14 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
+app.UseMiddleware<RequestLoggingMiddleware>();
+
+// Send unexpected exceptions to one safe MVC error page in every environment.
+// The original exception and its request ID are recorded by HomeController.
+app.UseExceptionHandler("/Home/Error");
+
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
 
