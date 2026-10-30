@@ -11,19 +11,14 @@ public class WishlistRepository(ApplicationDbContext context) : IWishlistReposit
 
     public Task<List<WishlistItem>> GetByUserIdAsync(string userId)
     {
-        return _context.WishlistItems
-            .AsNoTracking()
-            .Include(item => item.Product)
-            .Where(item => item.UserId == userId)
-            .OrderByDescending(item => item.CreatedAtUtc)
+        return _context.WishlistItems.AsNoTracking().Include(item => item.Product)
+            .Where(item => item.UserId == userId).OrderByDescending(item => item.CreatedAtUtc)
             .ToListAsync();
     }
 
     public Task<WishlistItem?> GetByProductAndUserAsync(int productId, string userId)
     {
-        return _context.WishlistItems
-            .FirstOrDefaultAsync(item =>
-                item.ProductId == productId && item.UserId == userId);
+        return _context.WishlistItems.FirstOrDefaultAsync(item => item.ProductId == productId && item.UserId == userId);
     }
 
     public Task AddAsync(WishlistItem item)

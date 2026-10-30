@@ -5,10 +5,7 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
-public class ProductsController(
-    IProductService productService,
-    IProductReviewService productReviewService,
-    IWishlistService wishlistService) : Controller
+public class ProductsController( IProductService productService, IProductReviewService productReviewService, IWishlistService wishlistService) : Controller
 {
     private readonly IProductService _productService = productService;
     private readonly IProductReviewService _productReviewService = productReviewService;
@@ -37,8 +34,7 @@ public class ProductsController(
 
         var reviews = await _productReviewService.GetByProductIdAsync(id);
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var isWishlisted = !string.IsNullOrWhiteSpace(userId) &&
-                          await _wishlistService.IsWishlistedAsync(id, userId);
+        var isWishlisted = !string.IsNullOrWhiteSpace(userId) && await _wishlistService.IsWishlistedAsync(id, userId);
 
         return View(new ProductDetailsViewModel
         {

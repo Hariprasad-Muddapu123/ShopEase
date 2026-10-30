@@ -12,8 +12,7 @@ public sealed class OperationResult
 
     public string? Message { get; }
 
-    public static OperationResult Success(string? message = null) =>
-        new(true, message);
+    public static OperationResult Success(string? message = null) => new(true, message);
 
     public static OperationResult Failure(string message) => new(false, message);
 }

@@ -5,61 +5,40 @@ using ShopEase.Repositories.Interfaces;
 
 namespace ShopEase.Repositories;
 
-public class OrderRepository : IOrderRepository
+public class OrderRepository(ApplicationDbContext context) : IOrderRepository
 {
-    private readonly ApplicationDbContext _context;
-
-    public OrderRepository(ApplicationDbContext context)
-    {
-        _context = context;
-    }
+    private readonly ApplicationDbContext _context = context;
 
     public async Task<List<Order>> GetAllAsync()
     {
-        return await _context.Orders
-            .AsNoTracking()
-            .Include(order => order.OrderItems)
-            .OrderByDescending(order => order.OrderDate)
-            .ToListAsync();
+        return await _context.Orders.AsNoTracking().Include(order => order.OrderItems)
+            .OrderByDescending(order => order.OrderDate).ToListAsync();
     }
 
     public async Task<List<Order>> GetByUserIdAsync(
         string userId)
     {
-        return await _context.Orders
-            .AsNoTracking()
-            .Include(order => order.OrderItems)
-            .Where(order => order.UserId == userId)
-            .OrderByDescending(order => order.OrderDate)
-            .ToListAsync();
+        return await _context.Orders.AsNoTracking().Include(order => order.OrderItems).
+            Where(order => order.UserId == userId).OrderByDescending(order => order.OrderDate).ToListAsync();
     }
 
     public async Task<Order?> GetByIdAsync(int orderId)
     {
-        return await _context.Orders
-            .AsNoTracking()
-            .Include(order => order.OrderItems)
-            .FirstOrDefaultAsync(order =>
-                order.Id == orderId);
+        return await _context.Orders.AsNoTracking().Include(order => order.OrderItems)
+            .FirstOrDefaultAsync(order =>order.Id == orderId);
     }
 
     public async Task<Order?> GetByIdAndUserIdAsync(
         int orderId,
         string userId)
     {
-        return await _context.Orders
-            .AsNoTracking()
-            .Include(order => order.OrderItems)
-            .FirstOrDefaultAsync(order =>
-                order.Id == orderId &&
-                order.UserId == userId);
+        return await _context.Orders.AsNoTracking().Include(order => order.OrderItems)
+            .FirstOrDefaultAsync(order => order.Id == orderId && order.UserId == userId);
     }
 
     public Task<bool> HasDeliveredProductAsync(string userId, int productId)
     {
-        return _context.Orders.AnyAsync(order =>
-            order.UserId == userId &&
-            order.Status == OrderStatuses.Delivered &&
+        return _context.Orders.AnyAsync(order => order.UserId == userId && order.Status == OrderStatuses.Delivered &&
             order.OrderItems.Any(item => item.ProductId == productId));
     }
 

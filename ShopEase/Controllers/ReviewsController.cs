@@ -7,9 +7,7 @@ using ShopEase.ViewModels;
 namespace ShopEase.Controllers;
 
 [Authorize]
-public class ReviewsController(
-    IProductReviewService productReviewService,
-    IProductService productService) : Controller
+public class ReviewsController( IProductReviewService productReviewService, IProductService productService) : Controller
 {
     private readonly IProductReviewService _productReviewService = productReviewService;
     private readonly IProductService _productService = productService;
@@ -25,8 +23,7 @@ public class ReviewsController(
 
         if (!await _productReviewService.CanReviewAsync(productId, userId))
         {
-            TempData["ErrorMessage"] =
-                "You can review this product after its order is delivered.";
+            TempData["ErrorMessage"] = "You can review this product after its order is delivered.";
             return RedirectToAction("Index", "Orders");
         }
 
@@ -71,8 +68,6 @@ public class ReviewsController(
 
     private IActionResult LocalRedirectOrDetails(string? returnUrl, int productId)
     {
-        return Url.IsLocalUrl(returnUrl)
-            ? LocalRedirect(returnUrl)
-            : RedirectToAction("Details", "Products", new { id = productId });
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Details", "Products", new { id = productId });
     }
 }

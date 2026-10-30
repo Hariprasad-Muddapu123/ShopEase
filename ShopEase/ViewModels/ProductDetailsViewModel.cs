@@ -10,7 +10,5 @@ public class ProductDetailsViewModel
 
     public bool IsWishlisted { get; init; }
 
-    public double? AverageRating => Reviews.Count == 0
-        ? null
-        : Reviews.Average(review => review.Rating);
+    public double? AverageRating => Reviews.Count == 0 ? null : Reviews.Average(review => review.Rating);
 }

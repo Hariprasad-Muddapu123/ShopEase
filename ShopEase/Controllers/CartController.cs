@@ -5,18 +5,10 @@ using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Controllers;
 
-public class CartController : Controller
+public class CartController( ICartService cartService, IWishlistService wishlistService) : Controller
 {
-    private readonly ICartService _cartService;
-    private readonly IWishlistService _wishlistService;
-
-    public CartController(
-        ICartService cartService,
-        IWishlistService wishlistService)
-    {
-        _cartService = cartService;
-        _wishlistService = wishlistService;
-    }
+    private readonly ICartService _cartService = cartService;
+    private readonly IWishlistService _wishlistService = wishlistService;
 
     public IActionResult Index()
     {

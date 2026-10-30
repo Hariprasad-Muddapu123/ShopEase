@@ -6,16 +6,12 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Services;
 
-public class ProductReviewService(
-    IProductRepository productRepository,
-    IOrderRepository orderRepository,
-    IProductReviewRepository productReviewRepository,
+public class ProductReviewService( IProductRepository productRepository, IOrderRepository orderRepository, IProductReviewRepository productReviewRepository, 
     IUnitOfWork unitOfWork) : IProductReviewService
 {
     private readonly IProductRepository _productRepository = productRepository;
     private readonly IOrderRepository _orderRepository = orderRepository;
-    private readonly IProductReviewRepository _productReviewRepository =
-        productReviewRepository;
+    private readonly IProductReviewRepository _productReviewRepository = productReviewRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
     public Task<List<ProductReview>> GetByProductIdAsync(int productId)
@@ -28,15 +24,11 @@ public class ProductReviewService(
         return _orderRepository.HasDeliveredProductAsync(userId, productId);
     }
 
-    public async Task<OperationResult> SaveAsync(
-        int productId,
-        string userId,
-        ProductReviewInputViewModel review)
+    public async Task<OperationResult> SaveAsync( int productId,  string userId, ProductReviewInputViewModel review)
     {
         if (!await CanReviewAsync(productId, userId))
         {
-            return OperationResult.Failure(
-                "You can review this product only after its order is delivered.");
+            return OperationResult.Failure( "You can review this product only after its order is delivered.");
         }
 
         var product = await _productRepository.GetActiveByIdAsync(productId);
@@ -45,8 +37,7 @@ public class ProductReviewService(
             return OperationResult.Failure("This product is no longer available for reviews.");
         }
 
-        var existingReview = await _productReviewRepository
-            .GetByProductAndUserAsync(productId, userId);
+        var existingReview = await _productReviewRepository.GetByProductAndUserAsync(productId, userId);
         var now = DateTime.UtcNow;
 
         if (existingReview is null)

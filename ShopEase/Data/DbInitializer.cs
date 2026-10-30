@@ -17,9 +17,7 @@ public static class DbInitializer
             ["Coffee Maker"] = "/images/products/coffee-maker.png"
         };
 
-    public static async Task SeedAsync(
-        ApplicationDbContext context,
-        RoleManager<IdentityRole> roleManager)
+    public static async Task SeedAsync( ApplicationDbContext context, RoleManager<IdentityRole> roleManager)
     {
         string[] roles = ["Admin", "Customer"];
 

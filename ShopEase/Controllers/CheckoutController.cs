@@ -7,21 +7,11 @@ using ShopEase.ViewModels;
 namespace ShopEase.Controllers;
 
 [Authorize]
-public class CheckoutController : Controller
+public class CheckoutController( ICartService cartService, IOrderService orderService, IProfileService profileService) : Controller
 {
-    private readonly ICartService _cartService;
-    private readonly IOrderService _orderService;
-    private readonly IProfileService _profileService;
-
-    public CheckoutController(
-        ICartService cartService,
-        IOrderService orderService,
-        IProfileService profileService)
-    {
-        _cartService = cartService;
-        _orderService = orderService;
-        _profileService = profileService;
-    }
+    private readonly ICartService _cartService = cartService;
+    private readonly IOrderService _orderService = orderService;
+    private readonly IProfileService _profileService = profileService;
 
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -39,8 +29,7 @@ public class CheckoutController : Controller
             return Challenge();
         }
 
-        var checkout = await _profileService.GetCheckoutDefaultsAsync(userId)
-            ?? new CheckoutViewModel();
+        var checkout = await _profileService.GetCheckoutDefaultsAsync(userId) ?? new CheckoutViewModel();
 
         ViewBag.CartTotal = cart.GrandTotal;
         return View(checkout);
@@ -54,9 +43,7 @@ public class CheckoutController : Controller
 
         if (cartItems.Count == 0)
         {
-            ModelState.AddModelError(
-                string.Empty,
-                "Your shopping cart is empty.");
+            ModelState.AddModelError( string.Empty, "Your shopping cart is empty.");
         }
 
         if (!ModelState.IsValid)
@@ -72,16 +59,11 @@ public class CheckoutController : Controller
             return Challenge();
         }
 
-        var result = await _orderService.PlaceOrderAsync(
-            userId,
-            checkout,
-            cartItems);
+        var result = await _orderService.PlaceOrderAsync( userId, checkout, cartItems);
 
         if (!result.Succeeded)
         {
-            ModelState.AddModelError(
-                string.Empty,
-                result.ErrorMessage ?? "The order could not be placed.");
+            ModelState.AddModelError( string.Empty, result.ErrorMessage ?? "The order could not be placed.");
 
             ViewBag.CartTotal = cartItems.Sum(item => item.Total);
             return View(checkout);
@@ -89,9 +71,7 @@ public class CheckoutController : Controller
 
         _cartService.Clear();
 
-        return RedirectToAction(
-            nameof(Confirmation),
-            new { orderId = result.OrderId });
+        return RedirectToAction( nameof(Confirmation), new { orderId = result.OrderId });
     }
 
     [HttpGet]
@@ -104,10 +84,7 @@ public class CheckoutController : Controller
             return Challenge();
         }
 
-        var order = await _orderService.GetOrderAsync(
-            orderId,
-            userId,
-            User.IsInRole("Admin"));
+        var order = await _orderService.GetOrderAsync( orderId, userId, User.IsInRole("Admin"));
 
         if (order is null)
         {

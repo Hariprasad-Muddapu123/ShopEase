@@ -6,21 +6,11 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Services;
 
-public class OrderService : IOrderService
+public class OrderService( IOrderRepository orderRepository, IProductRepository productRepository, IUnitOfWork unitOfWork) : IOrderService
 {
-    private readonly IOrderRepository _orderRepository;
-    private readonly IProductRepository _productRepository;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public OrderService(
-        IOrderRepository orderRepository,
-        IProductRepository productRepository,
-        IUnitOfWork unitOfWork)
-    {
-        _orderRepository = orderRepository;
-        _productRepository = productRepository;
-        _unitOfWork = unitOfWork;
-    }
+    private readonly IOrderRepository _orderRepository = orderRepository;
+    private readonly IProductRepository _productRepository = productRepository;
+    private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
     public Task<List<Order>> GetOrdersForUserAsync(string userId)
     {
@@ -32,35 +22,25 @@ public class OrderService : IOrderService
         return _orderRepository.GetAllAsync();
     }
 
-    public async Task<PlaceOrderResult> PlaceOrderAsync(
-        string userId,
-        CheckoutViewModel checkout,
-        IReadOnlyCollection<CartItem> cartItems)
+    public async Task<PlaceOrderResult> PlaceOrderAsync( string userId, CheckoutViewModel checkout, IReadOnlyCollection<CartItem> cartItems)
     {
         if (cartItems.Count == 0)
         {
-            return PlaceOrderResult.Failure(
-                "Your shopping cart is empty.");
+            return PlaceOrderResult.Failure( "Your shopping cart is empty.");
         }
 
-        await using var transaction =
-            await _unitOfWork.BeginTransactionAsync();
+        await using var transaction =  await _unitOfWork.BeginTransactionAsync();
 
         try
         {
-            var products = await _productRepository.GetByIdsAsync(
-                cartItems.Select(item => item.ProductId));
+            var products = await _productRepository.GetByIdsAsync( cartItems.Select(item => item.ProductId));
 
             var productsById = products.ToDictionary(product => product.Id);
             var orderItems = new List<OrderItem>();
 
             foreach (var cartItem in cartItems)
             {
-                if (!productsById.TryGetValue(
-                        cartItem.ProductId,
-                        out var product) ||
-                    !product.IsActive ||
-                    cartItem.Quantity <= 0)
+                if (!productsById.TryGetValue( cartItem.ProductId, out var product) || !product.IsActive || cartItem.Quantity <= 0)
                 {
                     await transaction.RollbackAsync();
 
@@ -68,17 +48,13 @@ public class OrderService : IOrderService
                         $"{cartItem.ProductName} does not have sufficient stock.");
                 }
 
-                var stockUpdated =
-                    await _productRepository.TryDecreaseStockAsync(
-                        product.Id,
-                        cartItem.Quantity);
+                var stockUpdated = await _productRepository.TryDecreaseStockAsync( product.Id, cartItem.Quantity);
 
                 if (!stockUpdated)
                 {
                     await transaction.RollbackAsync();
 
-                    return PlaceOrderResult.Failure(
-                        $"{cartItem.ProductName} does not have sufficient stock.");
+                    return PlaceOrderResult.Failure( $"{cartItem.ProductName} does not have sufficient stock.");
                 }
 
                 orderItems.Add(new OrderItem
@@ -120,27 +96,19 @@ public class OrderService : IOrderService
         }
     }
 
-    public Task<Order?> GetOrderAsync(
-        int orderId,
-        string userId,
-        bool canViewAllOrders)
+    public Task<Order?> GetOrderAsync( int orderId, string userId, bool canViewAllOrders)
     {
-        return canViewAllOrders
-            ? _orderRepository.GetByIdAsync(orderId)
-            : _orderRepository.GetByIdAndUserIdAsync(orderId, userId);
+        return canViewAllOrders ? _orderRepository.GetByIdAsync(orderId) : _orderRepository.GetByIdAndUserIdAsync(orderId, userId);
     }
 
-    public async Task<UpdateOrderStatusResult> UpdateOrderStatusAsync(
-        int orderId,
-        string status)
+    public async Task<UpdateOrderStatusResult> UpdateOrderStatusAsync( int orderId, string status)
     {
         if (!OrderStatuses.All.Contains(status))
         {
             return UpdateOrderStatusResult.Failure("Invalid order status.");
         }
 
-        await using var transaction =
-            await _unitOfWork.BeginTransactionAsync();
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
 
         try
         {
@@ -155,24 +123,19 @@ public class OrderService : IOrderService
             if (!OrderStatuses.CanTransition(order.Status, status))
             {
                 await transaction.RollbackAsync();
-                return UpdateOrderStatusResult.Failure(
-                    $"An order with status '{order.Status}' cannot be changed to '{status}'.");
+                return UpdateOrderStatusResult.Failure( $"An order with status '{order.Status}' cannot be changed to '{status}'.");
             }
 
             if (status == OrderStatuses.Cancelled)
             {
                 foreach (var item in order.OrderItems)
                 {
-                    var stockRestored =
-                        await _productRepository.TryIncreaseStockAsync(
-                            item.ProductId,
-                            item.Quantity);
+                    var stockRestored = await _productRepository.TryIncreaseStockAsync( item.ProductId, item.Quantity);
 
                     if (!stockRestored)
                     {
                         await transaction.RollbackAsync();
-                        return UpdateOrderStatusResult.Failure(
-                            "Unable to restore stock for this order.");
+                        return UpdateOrderStatusResult.Failure( "Unable to restore stock for this order.");
                     }
                 }
             }

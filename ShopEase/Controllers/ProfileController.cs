@@ -9,10 +9,7 @@ using ShopEase.ViewModels;
 namespace ShopEase.Controllers;
 
 [Authorize]
-public class ProfileController(
-    IProfileService profileService,
-    UserManager<ApplicationUser> userManager,
-    SignInManager<ApplicationUser> signInManager) : Controller
+public class ProfileController( IProfileService profileService, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager) : Controller
 {
     private readonly IProfileService _profileService = profileService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
@@ -125,8 +122,7 @@ public class ProfileController(
     public async Task<IActionResult> SetDefaultAddress(int id)
     {
         var result = await _profileService.SetDefaultAddressAsync(id, GetUserId());
-        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
-            result.Succeeded ? "Default address updated." : result.ErrorMessage;
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Default address updated." : result.ErrorMessage;
 
         return RedirectToAction(nameof(Addresses));
     }
@@ -136,8 +132,7 @@ public class ProfileController(
     public async Task<IActionResult> DeleteAddress(int id)
     {
         var result = await _profileService.DeleteAddressAsync(id, GetUserId());
-        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
-            result.Succeeded ? "Saved address deleted." : result.ErrorMessage;
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] = result.Succeeded ? "Saved address deleted." : result.ErrorMessage;
 
         return RedirectToAction(nameof(Addresses));
     }

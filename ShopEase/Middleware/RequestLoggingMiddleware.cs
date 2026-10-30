@@ -3,9 +3,7 @@ using System.Security.Claims;
 
 namespace ShopEase.Middleware;
 
-public sealed class RequestLoggingMiddleware(
-    RequestDelegate next,
-    ILogger<RequestLoggingMiddleware> logger)
+public sealed class RequestLoggingMiddleware( RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
 {
     private readonly RequestDelegate _next = next;
     private readonly ILogger<RequestLoggingMiddleware> _logger = logger;
@@ -23,28 +21,18 @@ public sealed class RequestLoggingMiddleware(
                 await _next(context);
 
                 stopwatch.Stop();
-                var userId = context.User
-                    .FindFirstValue(ClaimTypes.NameIdentifier);
+                var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
                 _logger.LogInformation(
-                    "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMilliseconds} ms for user {UserId}.",
-                    context.Request.Method,
-                    context.Request.Path,
-                    context.Response.StatusCode,
-                    stopwatch.ElapsedMilliseconds,
-                    userId);
+                    "HTTP {Method} {Path} responded {StatusCode} in {ElapsedMilliseconds} ms for user {UserId}.", 
+                    context.Request.Method, context.Request.Path, context.Response.StatusCode, stopwatch.ElapsedMilliseconds, userId);
             }
             catch
             {
                 stopwatch.Stop();
-                var userId = context.User
-                    .FindFirstValue(ClaimTypes.NameIdentifier);
+                var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
                 _logger.LogWarning(
-                    "HTTP {Method} {Path} failed after {ElapsedMilliseconds} ms for user {UserId}. RequestId: {RequestId}",
-                    context.Request.Method,
-                    context.Request.Path,
-                    stopwatch.ElapsedMilliseconds,
-                    userId,
-                    context.TraceIdentifier);
+                    "HTTP {Method} {Path} failed after {ElapsedMilliseconds} ms for user {UserId}. RequestId: {RequestId}", 
+                    context.Request.Method, context.Request.Path, stopwatch.ElapsedMilliseconds, userId, context.TraceIdentifier);
 
                 throw;
             }

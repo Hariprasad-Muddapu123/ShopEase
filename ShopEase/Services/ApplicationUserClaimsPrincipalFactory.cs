@@ -5,17 +5,10 @@ using ShopEase.Models;
 
 namespace ShopEase.Services;
 
-public sealed class ApplicationUserClaimsPrincipalFactory(
-    UserManager<ApplicationUser> userManager,
-    RoleManager<IdentityRole> roleManager,
-    IOptions<IdentityOptions> optionsAccessor)
-    : UserClaimsPrincipalFactory<ApplicationUser, IdentityRole>(
-        userManager,
-        roleManager,
-        optionsAccessor)
+public sealed class ApplicationUserClaimsPrincipalFactory( UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IOptions<IdentityOptions> optionsAccessor) 
+    : UserClaimsPrincipalFactory<ApplicationUser, IdentityRole>( userManager, roleManager, optionsAccessor)
 {
-    protected override async Task<ClaimsIdentity> GenerateClaimsAsync(
-        ApplicationUser user)
+    protected override async Task<ClaimsIdentity> GenerateClaimsAsync( ApplicationUser user)
     {
         var identity = await base.GenerateClaimsAsync(user);
 

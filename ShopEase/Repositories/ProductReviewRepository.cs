@@ -11,19 +11,14 @@ public class ProductReviewRepository(ApplicationDbContext context) : IProductRev
 
     public Task<List<ProductReview>> GetByProductIdAsync(int productId)
     {
-        return _context.ProductReviews
-            .AsNoTracking()
-            .Include(review => review.User)
-            .Where(review => review.ProductId == productId)
-            .OrderByDescending(review => review.UpdatedAtUtc)
-            .ToListAsync();
+        return _context.ProductReviews.AsNoTracking().Include(review => review.User)
+            .Where(review => review.ProductId == productId).OrderByDescending(review => review.UpdatedAtUtc).ToListAsync();
     }
 
     public Task<ProductReview?> GetByProductAndUserAsync(int productId, string userId)
     {
         return _context.ProductReviews
-            .FirstOrDefaultAsync(review =>
-                review.ProductId == productId && review.UserId == userId);
+            .FirstOrDefaultAsync(review => review.ProductId == productId && review.UserId == userId);
     }
 
     public Task AddAsync(ProductReview review)

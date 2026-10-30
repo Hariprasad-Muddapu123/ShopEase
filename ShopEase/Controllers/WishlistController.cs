@@ -35,13 +35,10 @@ public class WishlistController(IWishlistService wishlistService) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private string GetUserId() =>
-        User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+    private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     private IActionResult LocalRedirectOrDetails(string? returnUrl, int productId)
     {
-        return Url.IsLocalUrl(returnUrl)
-            ? LocalRedirect(returnUrl)
-            : RedirectToAction("Details", "Products", new { id = productId });
+        return Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Details", "Products", new { id = productId });
     }
 }

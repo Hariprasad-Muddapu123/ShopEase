@@ -6,10 +6,7 @@ using ShopEase.Services.Results;
 
 namespace ShopEase.Services;
 
-public class WishlistService(
-    IProductRepository productRepository,
-    IWishlistRepository wishlistRepository,
-    IUnitOfWork unitOfWork) : IWishlistService
+public class WishlistService( IProductRepository productRepository, IWishlistRepository wishlistRepository, IUnitOfWork unitOfWork) : IWishlistService
 {
     private readonly IProductRepository _productRepository = productRepository;
     private readonly IWishlistRepository _wishlistRepository = wishlistRepository;
@@ -22,8 +19,7 @@ public class WishlistService(
 
     public async Task<bool> IsWishlistedAsync(int productId, string userId)
     {
-        return await _wishlistRepository
-            .GetByProductAndUserAsync(productId, userId) is not null;
+        return await _wishlistRepository.GetByProductAndUserAsync(productId, userId) is not null;
     }
 
     public async Task<OperationResult> AddAsync(int productId, string userId)
@@ -59,8 +55,7 @@ public class WishlistService(
 
     public async Task<OperationResult> RemoveAsync(int productId, string userId)
     {
-        var item = await _wishlistRepository
-            .GetByProductAndUserAsync(productId, userId);
+        var item = await _wishlistRepository.GetByProductAndUserAsync(productId, userId);
         if (item is null)
         {
             return OperationResult.Failure("Wishlist item not found.");

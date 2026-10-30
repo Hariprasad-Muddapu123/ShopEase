@@ -4,9 +4,7 @@ using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Services;
 
-public class UserRoleService(
-    UserManager<ApplicationUser> userManager,
-    IConfiguration configuration) : IUserRoleService
+public class UserRoleService( UserManager<ApplicationUser> userManager, IConfiguration configuration) : IUserRoleService
 {
     private const string AdminRole = "Admin";
     private const string CustomerRole = "Customer";
@@ -14,9 +12,7 @@ public class UserRoleService(
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly IConfiguration _configuration = configuration;
 
-    public async Task<IdentityResult> SynchronizeAsync(
-        ApplicationUser user,
-        string email)
+    public async Task<IdentityResult> SynchronizeAsync( ApplicationUser user, string email)
     {
         if (string.IsNullOrWhiteSpace(email))
         {
@@ -33,9 +29,7 @@ public class UserRoleService(
 
         if (!await _userManager.IsInRoleAsync(user, requiredRole))
         {
-            var addResult = await _userManager.AddToRoleAsync(
-                user,
-                requiredRole);
+            var addResult = await _userManager.AddToRoleAsync( user, requiredRole);
 
             if (!addResult.Succeeded)
             {
@@ -45,9 +39,7 @@ public class UserRoleService(
 
         if (await _userManager.IsInRoleAsync(user, obsoleteRole))
         {
-            var removeResult = await _userManager.RemoveFromRoleAsync(
-                user,
-                obsoleteRole);
+            var removeResult = await _userManager.RemoveFromRoleAsync( user, obsoleteRole);
 
             if (!removeResult.Succeeded)
             {
@@ -66,15 +58,8 @@ public class UserRoleService(
         }
 
         var normalizedEmail = email.Trim();
-        var adminEmails = _configuration
-            .GetSection("AdminUser:Emails")
-            .Get<string[]>() ?? [];
+        var adminEmails = _configuration.GetSection("AdminUser:Emails").Get<string[]>() ?? [];
 
-        return adminEmails.Any(adminEmail =>
-            !string.IsNullOrWhiteSpace(adminEmail) &&
-            string.Equals(
-                normalizedEmail,
-                adminEmail.Trim(),
-                StringComparison.OrdinalIgnoreCase));
+        return adminEmails.Any(adminEmail => !string.IsNullOrWhiteSpace(adminEmail) && string.Equals( normalizedEmail, adminEmail.Trim(), StringComparison.OrdinalIgnoreCase));
     }
 }
