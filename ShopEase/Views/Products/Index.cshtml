@@ -129,11 +129,18 @@
                             </p>
 
                             <small class="mb-2 @(product.StockQuantity > 0 ? "text-success" : "text-danger")">
-                                @if (product.StockQuantity > 0)
+                                @if (product.StockQuantity > 5)
                                 {
                                     <span>
                                         <i class="bi bi-check-circle me-1"></i>
-                                        @product.StockQuantity in stock
+                                        In stock
+                                    </span>
+                                }
+                                else if (product.StockQuantity > 0)
+                                {
+                                    <span>
+                                        <i class="bi bi-exclamation-circle me-1"></i>
+                                        Only @product.StockQuantity left
                                     </span>
                                 }
                                 else
@@ -169,6 +176,25 @@
                                                     type="submit">
                                                 <i class="bi bi-cart-plus me-1"></i>
                                                 Add to Cart
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (User.Identity?.IsAuthenticated == true)
+                                    {
+                                        <form asp-controller="Wishlist"
+                                              asp-action="Add"
+                                              method="post">
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="productId" value="@product.Id" />
+                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+
+                                            <button class="btn btn-outline-danger w-100"
+                                                    type="submit"
+                                                    title="Add to Wishlist">
+                                                <i class="bi bi-heart me-1"></i>
+                                                Add to Wishlist
                                             </button>
                                         </form>
                                     }

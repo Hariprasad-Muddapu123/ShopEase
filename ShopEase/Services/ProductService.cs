@@ -4,38 +4,22 @@ using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Services;
 
-public class ProductService : IProductService
+public class ProductService( IProductRepository productRepository, IUnitOfWork unitOfWork) : IProductService
 {
-    private readonly IProductRepository _productRepository;
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IProductRepository _productRepository = productRepository;
+    private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-    public ProductService(
-        IProductRepository productRepository,
-        IUnitOfWork unitOfWork)
-    {
-        _productRepository = productRepository;
-        _unitOfWork = unitOfWork;
-    }
+    public Task<List<Product>> GetFeaturedAsync(int count) => _productRepository.GetFeaturedAsync(count);
 
-    public Task<List<Product>> GetFeaturedAsync(int count) =>
-        _productRepository.GetFeaturedAsync(count);
+    public Task<List<Product>> SearchAsync( string? searchTerm,  string? category) => _productRepository.SearchAsync(searchTerm, category);
 
-    public Task<List<Product>> SearchAsync(
-        string? searchTerm,
-        string? category) =>
-        _productRepository.SearchAsync(searchTerm, category);
+    public Task<List<string>> GetCategoriesAsync() => _productRepository.GetCategoriesAsync();
 
-    public Task<List<string>> GetCategoriesAsync() =>
-        _productRepository.GetCategoriesAsync();
+    public Task<Product?> GetActiveByIdAsync(int id) => _productRepository.GetActiveByIdAsync(id);
 
-    public Task<Product?> GetActiveByIdAsync(int id) =>
-        _productRepository.GetActiveByIdAsync(id);
+    public Task<List<Product>> GetAllAsync() => _productRepository.GetAllAsync();
 
-    public Task<List<Product>> GetAllAsync() =>
-        _productRepository.GetAllAsync();
-
-    public Task<Product?> GetByIdAsync(int id) =>
-        _productRepository.GetByIdAsync(id);
+    public Task<Product?> GetByIdAsync(int id) => _productRepository.GetByIdAsync(id);
 
     public async Task AddAsync(Product product)
     {

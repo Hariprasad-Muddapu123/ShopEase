@@ -14,6 +14,8 @@ public interface IOrderRepository
         int orderId,
         string userId);
 
+    Task<bool> HasDeliveredProductAsync(string userId, int productId);
+
     Task AddAsync(Order order);
 
     void Update(Order order);

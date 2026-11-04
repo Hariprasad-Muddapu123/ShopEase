@@ -340,6 +340,21 @@ namespace ShopEase.Migrations
                     b.ToTable("Products");
                 });
 
+            modelBuilder.Entity("ShopEase.Models.ProductReview", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<string>("Comment").IsRequired().HasMaxLength(1000).HasColumnType("TEXT");
+                    b.Property<DateTime>("CreatedAtUtc").HasColumnType("TEXT");
+                    b.Property<int>("ProductId").HasColumnType("INTEGER");
+                    b.Property<int>("Rating").HasColumnType("INTEGER");
+                    b.Property<DateTime>("UpdatedAtUtc").HasColumnType("TEXT");
+                    b.Property<string>("UserId").IsRequired().HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("ProductId", "UserId").IsUnique();
+                    b.HasIndex("UserId");
+                    b.ToTable("ProductReviews");
+                });
+
             modelBuilder.Entity("ShopEase.Models.SavedAddress", b =>
                 {
                     b.Property<int>("Id")
@@ -394,6 +409,18 @@ namespace ShopEase.Migrations
                     b.HasIndex("UserId", "IsDefault");
 
                     b.ToTable("SavedAddresses");
+                });
+
+            modelBuilder.Entity("ShopEase.Models.WishlistItem", b =>
+                {
+                    b.Property<int>("Id").ValueGeneratedOnAdd().HasColumnType("INTEGER");
+                    b.Property<DateTime>("CreatedAtUtc").HasColumnType("TEXT");
+                    b.Property<int>("ProductId").HasColumnType("INTEGER");
+                    b.Property<string>("UserId").IsRequired().HasColumnType("TEXT");
+                    b.HasKey("Id");
+                    b.HasIndex("ProductId");
+                    b.HasIndex("UserId", "ProductId").IsUnique();
+                    b.ToTable("WishlistItems");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -458,9 +485,38 @@ namespace ShopEase.Migrations
                     b.Navigation("Order");
                 });
 
+            modelBuilder.Entity("ShopEase.Models.ProductReview", b =>
+                {
+                    b.HasOne("ShopEase.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ShopEase.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ShopEase.Models.Order", b =>
                 {
                     b.Navigation("OrderItems");
+                });
+
+            modelBuilder.Entity("ShopEase.Models.WishlistItem", b =>
+                {
+                    b.HasOne("ShopEase.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
                 });
 #pragma warning restore 612, 618
         }

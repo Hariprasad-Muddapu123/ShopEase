@@ -7,23 +7,17 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Services;
 
-public class ProfileService(
-    UserManager<ApplicationUser> userManager,
-    ISavedAddressRepository savedAddressRepository,
-    IUnitOfWork unitOfWork) : IProfileService
+public class ProfileService( UserManager<ApplicationUser> userManager, ISavedAddressRepository savedAddressRepository, IUnitOfWork unitOfWork) : IProfileService
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
-    private readonly ISavedAddressRepository _savedAddressRepository =
-        savedAddressRepository;
+    private readonly ISavedAddressRepository _savedAddressRepository = savedAddressRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
     public async Task<ProfileViewModel?> GetProfileAsync(string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
 
-        return user is null
-            ? null
-            : new ProfileViewModel
+        return user is null ? null : new ProfileViewModel
             {
                 FullName = user.FullName,
                 Email = user.Email ?? string.Empty,
@@ -31,9 +25,7 @@ public class ProfileService(
             };
     }
 
-    public async Task<ProfileOperationResult> UpdateProfileAsync(
-        string userId,
-        ProfileViewModel profile)
+    public async Task<ProfileOperationResult> UpdateProfileAsync( string userId, ProfileViewModel profile)
     {
         var user = await _userManager.FindByIdAsync(userId);
 
@@ -49,9 +41,7 @@ public class ProfileService(
 
         return result.Succeeded
             ? ProfileOperationResult.Success()
-            : ProfileOperationResult.Failure(string.Join(
-                " ",
-                result.Errors.Select(error => error.Description)));
+            : ProfileOperationResult.Failure(string.Join( " ", result.Errors.Select(error => error.Description)));
     }
 
     public Task<List<SavedAddress>> GetAddressesAsync(string userId)
@@ -64,21 +54,15 @@ public class ProfileService(
         return _savedAddressRepository.GetByIdAndUserIdAsync(id, userId);
     }
 
-    public async Task<ProfileOperationResult> SaveAddressAsync(
-        string userId,
-        SavedAddressViewModel addressModel)
+    public async Task<ProfileOperationResult> SaveAddressAsync( string userId, SavedAddressViewModel addressModel)
     {
-        await using var transaction =
-            await _unitOfWork.BeginTransactionAsync();
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
 
         try
         {
-            var addresses = await _savedAddressRepository
-                .GetForUpdateByUserIdAsync(userId);
+            var addresses = await _savedAddressRepository .GetForUpdateByUserIdAsync(userId);
             var address = addressModel.Id is null
-                ? null
-                : addresses.FirstOrDefault(savedAddress =>
-                    savedAddress.Id == addressModel.Id.Value);
+                ? null : addresses.FirstOrDefault(savedAddress => savedAddress.Id == addressModel.Id.Value);
 
             if (addressModel.Id is not null && address is null)
             {
@@ -89,9 +73,7 @@ public class ProfileService(
             var isNewAddress = address is null;
             address ??= new SavedAddress { UserId = userId };
 
-            var shouldBeDefault = addressModel.IsDefault ||
-                                  address.IsDefault ||
-                                  addresses.Count == 0;
+            var shouldBeDefault = addressModel.IsDefault || address.IsDefault || addresses.Count == 0;
 
             if (shouldBeDefault)
             {
@@ -124,17 +106,13 @@ public class ProfileService(
         }
     }
 
-    public async Task<ProfileOperationResult> SetDefaultAddressAsync(
-        int id,
-        string userId)
+    public async Task<ProfileOperationResult> SetDefaultAddressAsync( int id, string userId)
     {
-        await using var transaction =
-            await _unitOfWork.BeginTransactionAsync();
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
 
         try
         {
-            var address = await _savedAddressRepository
-                .GetForUpdateAsync(id, userId);
+            var address = await _savedAddressRepository.GetForUpdateAsync(id, userId);
 
             if (address is null)
             {
@@ -156,19 +134,14 @@ public class ProfileService(
         }
     }
 
-    public async Task<ProfileOperationResult> DeleteAddressAsync(
-        int id,
-        string userId)
+    public async Task<ProfileOperationResult> DeleteAddressAsync( int id, string userId)
     {
-        await using var transaction =
-            await _unitOfWork.BeginTransactionAsync();
+        await using var transaction = await _unitOfWork.BeginTransactionAsync();
 
         try
         {
-            var addresses = await _savedAddressRepository
-                .GetForUpdateByUserIdAsync(userId);
-            var address = addresses.FirstOrDefault(savedAddress =>
-                savedAddress.Id == id);
+            var addresses = await _savedAddressRepository.GetForUpdateByUserIdAsync(userId);
+            var address = addresses.FirstOrDefault(savedAddress => savedAddress.Id == id);
 
             if (address is null)
             {
@@ -177,9 +150,7 @@ public class ProfileService(
             }
 
             var replacementDefault = address.IsDefault
-                ? addresses.FirstOrDefault(savedAddress =>
-                    savedAddress.Id != address.Id)
-                : null;
+                ? addresses.FirstOrDefault(savedAddress => savedAddress.Id != address.Id) : null;
 
             if (replacementDefault is not null)
             {
@@ -199,8 +170,7 @@ public class ProfileService(
         }
     }
 
-    public async Task<CheckoutViewModel?> GetCheckoutDefaultsAsync(
-        string userId)
+    public async Task<CheckoutViewModel?> GetCheckoutDefaultsAsync( string userId)
     {
         var user = await _userManager.FindByIdAsync(userId);
 
@@ -209,8 +179,7 @@ public class ProfileService(
             return null;
         }
 
-        var defaultAddress = await _savedAddressRepository
-            .GetDefaultByUserIdAsync(userId);
+        var defaultAddress = await _savedAddressRepository .GetDefaultByUserIdAsync(userId);
 
         return new CheckoutViewModel
         {

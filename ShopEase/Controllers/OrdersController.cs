@@ -6,14 +6,9 @@ using ShopEase.Services.Interfaces;
 namespace ShopEase.Controllers;
 
 [Authorize]
-public class OrdersController : Controller
+public class OrdersController(IOrderService orderService) : Controller
 {
-    private readonly IOrderService _orderService;
-
-    public OrdersController(IOrderService orderService)
-    {
-        _orderService = orderService;
-    }
+    private readonly IOrderService _orderService = orderService;
 
     [HttpGet]
     public async Task<IActionResult> Index()

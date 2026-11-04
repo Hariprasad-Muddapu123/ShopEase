@@ -69,7 +69,19 @@
                                 @foreach (var item in order.OrderItems)
                                 {
                                     <div class="d-flex justify-content-between gap-3 mb-2">
-                                        <span>@item.ProductName <span class="text-muted">x @item.Quantity</span></span>
+                                        <span>
+                                            @item.ProductName <span class="text-muted">x @item.Quantity</span>
+                                            @if (order.Status == OrderStatuses.Delivered)
+                                            {
+                                                <a class="btn btn-sm btn-outline-dark ms-2"
+                                                   asp-controller="Reviews"
+                                                   asp-action="Create"
+                                                   asp-route-productId="@item.ProductId"
+                                                   asp-route-returnUrl="/Orders">
+                                                    <i class="bi bi-star me-1"></i>Write Review
+                                                </a>
+                                            }
+                                        </span>
                                         <span class="text-nowrap">@item.Total.ToString("C", currency)</span>
                                     </div>
                                 }

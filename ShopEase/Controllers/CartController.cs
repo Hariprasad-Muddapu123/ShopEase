@@ -1,16 +1,14 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ShopEase.Services.Interfaces;
 
 namespace ShopEase.Controllers;
 
-public class CartController : Controller
+public class CartController( ICartService cartService, IWishlistService wishlistService) : Controller
 {
-    private readonly ICartService _cartService;
-
-    public CartController(ICartService cartService)
-    {
-        _cartService = cartService;
-    }
+    private readonly ICartService _cartService = cartService;
+    private readonly IWishlistService _wishlistService = wishlistService;
 
     public IActionResult Index()
     {
@@ -52,6 +50,31 @@ public class CartController : Controller
     public IActionResult Remove(int productId)
     {
         _cartService.Remove(productId);
+        return RedirectToAction(nameof(Index));
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MoveToWishlist(int productId)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return Challenge();
+        }
+
+        var result = await _wishlistService.AddAsync(productId, userId);
+        if (result.Succeeded)
+        {
+            _cartService.Remove(productId);
+            TempData["SuccessMessage"] = "Product moved to your wishlist.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = result.Message;
+        }
+
         return RedirectToAction(nameof(Index));
     }
 }

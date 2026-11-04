@@ -6,23 +6,14 @@ using ShopEase.Services.Interfaces;
 namespace ShopEase.Controllers;
 
 [Authorize(Roles = "Admin")]
-public class AdminController : Controller
+public class AdminController( IProductService productService, IOrderService orderService) : Controller
 {
-    private readonly IProductService _productService;
-    private readonly IOrderService _orderService;
-
-    public AdminController(
-        IProductService productService,
-        IOrderService orderService)
-    {
-        _productService = productService;
-        _orderService = orderService;
-    }
+    private readonly IProductService _productService = productService;
+    private readonly IOrderService _orderService = orderService;
 
     public async Task<IActionResult> Index()
     {
-        var products = await _productService.GetAllAsync();
-
+        var products = await _productService.GetAllAsync(); 
         return View(products);
     }
 
@@ -36,10 +27,7 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> OrderDetails(int id)
     {
-        var order = await _orderService.GetOrderAsync(
-            id,
-            string.Empty,
-            canViewAllOrders: true);
+        var order = await _orderService.GetOrderAsync( id, string.Empty, canViewAllOrders: true);
 
         if (order is null)
         {
@@ -107,9 +95,7 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-        int id,
-        Product product)
+    public async Task<IActionResult> Edit( int id, Product product)
     {
         if (id != product.Id)
         {
