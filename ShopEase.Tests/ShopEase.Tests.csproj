@@ -21,6 +21,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ShopEase.BasketService\ShopEase.BasketService.csproj">
+      <Aliases>basketservice</Aliases>
+    </ProjectReference>
+    <ProjectReference Include="..\ShopEase.CatalogService\ShopEase.CatalogService.csproj">
+      <Aliases>catalogservice</Aliases>
+    </ProjectReference>
+    <ProjectReference Include="..\ShopEase.CustomerService\ShopEase.CustomerService.csproj">
+      <Aliases>customerservice</Aliases>
+    </ProjectReference>
+    <ProjectReference Include="..\ShopEase.OrderingService\ShopEase.OrderingService.csproj">
+      <Aliases>orderingservice</Aliases>
+    </ProjectReference>
     <ProjectReference Include="..\ShopEase\ShopEase.csproj" />
   </ItemGroup>
 

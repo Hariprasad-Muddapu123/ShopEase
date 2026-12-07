@@ -13,6 +13,7 @@ public interface IOrderRepository
     Task<Order?> GetByIdAndUserIdAsync(
         int orderId,
         string userId);
+    Task<Order?> FindByReservationPrefixAsync(string userId, string reservationPrefix);
 
     Task<bool> HasDeliveredProductAsync(string userId, int productId);
 

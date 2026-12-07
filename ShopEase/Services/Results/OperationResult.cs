@@ -2,7 +2,8 @@ namespace ShopEase.Services.Results;
 
 public sealed class OperationResult
 {
-    private OperationResult(bool succeeded, string? message)
+    [System.Text.Json.Serialization.JsonConstructor]
+    public OperationResult(bool succeeded, string? message)
     {
         Succeeded = succeeded;
         Message = message;

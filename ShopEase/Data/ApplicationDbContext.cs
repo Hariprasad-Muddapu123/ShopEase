@@ -4,7 +4,7 @@ using ShopEase.Models;
 
 namespace ShopEase.Data;
 
-public class ApplicationDbContext( DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
+public class ApplicationDbContext( DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options), ICatalogDataContext, IOrderingDataContext, ICustomerDataContext
 {
     public DbSet<Product> Products => Set<Product>();
 
@@ -17,6 +17,12 @@ public class ApplicationDbContext( DbContextOptions<ApplicationDbContext> option
     public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
+
+    public DbSet<InventoryReservation> InventoryReservations => Set<InventoryReservation>();
+
+    public DbSet<InventoryReservationItem> InventoryReservationItems => Set<InventoryReservationItem>();
+
+    public DbSet<InventoryRestockOperation> InventoryRestockOperations => Set<InventoryRestockOperation>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -37,21 +43,15 @@ public class ApplicationDbContext( DbContextOptions<ApplicationDbContext> option
             .IsUnique();
 
         builder.Entity<ProductReview>()
-            .HasOne(review => review.Product)
-            .WithMany()
-            .HasForeignKey(review => review.ProductId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<ProductReview>()
             .HasOne(review => review.User)
             .WithMany()
             .HasForeignKey(review => review.UserId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        builder.Entity<WishlistItem>()
-            .HasOne(item => item.Product)
-            .WithMany()
-            .HasForeignKey(item => item.ProductId)
+        builder.Entity<InventoryReservation>()
+            .HasMany(reservation => reservation.Items)
+            .WithOne(item => item.Reservation)
+            .HasForeignKey(item => item.ReservationId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

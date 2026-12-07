@@ -5,9 +5,9 @@ using ShopEase.Repositories.Interfaces;
 
 namespace ShopEase.Repositories;
 
-public class ProductRepository(ApplicationDbContext context) : IProductRepository
+public class ProductRepository(ICatalogDataContext context) : IProductRepository
 {
-    private readonly ApplicationDbContext _context = context;
+    private readonly ICatalogDataContext _context = context;
 
     public async Task<List<Product>> GetAllAsync()
     {

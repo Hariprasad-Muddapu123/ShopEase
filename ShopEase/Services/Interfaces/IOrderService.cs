@@ -23,4 +23,6 @@ public interface IOrderService
     Task<UpdateOrderStatusResult> UpdateOrderStatusAsync(
         int orderId,
         string status);
+
+    Task<bool> HasDeliveredProductAsync(string userId, int productId);
 }

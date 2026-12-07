@@ -5,9 +5,9 @@ using ShopEase.Repositories.Interfaces;
 
 namespace ShopEase.Repositories;
 
-public class OrderRepository(ApplicationDbContext context) : IOrderRepository
+public class OrderRepository(IOrderingDataContext context) : IOrderRepository
 {
-    private readonly ApplicationDbContext _context = context;
+    private readonly IOrderingDataContext _context = context;
 
     public async Task<List<Order>> GetAllAsync()
     {
@@ -35,6 +35,12 @@ public class OrderRepository(ApplicationDbContext context) : IOrderRepository
         return await _context.Orders.AsNoTracking().Include(order => order.OrderItems)
             .FirstOrDefaultAsync(order => order.Id == orderId && order.UserId == userId);
     }
+
+    public Task<Order?> FindByReservationPrefixAsync(string userId, string reservationPrefix) =>
+        _context.Orders.AsNoTracking().Include(order => order.OrderItems)
+            .FirstOrDefaultAsync(order => order.UserId == userId &&
+                order.InventoryReservationId != null &&
+                order.InventoryReservationId.StartsWith(reservationPrefix));
 
     public Task<bool> HasDeliveredProductAsync(string userId, int productId)
     {

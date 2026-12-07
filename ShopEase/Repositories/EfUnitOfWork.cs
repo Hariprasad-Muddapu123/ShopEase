@@ -4,9 +4,9 @@ using ShopEase.Repositories.Interfaces;
 
 namespace ShopEase.Repositories;
 
-public sealed class EfUnitOfWork(ApplicationDbContext context) : IUnitOfWork
+public sealed class EfUnitOfWork(IUnitOfWorkContext context) : IUnitOfWork
 {
-    private readonly ApplicationDbContext _context = context;
+    private readonly IUnitOfWorkContext _context = context;
 
     public async Task<IUnitOfWorkTransaction> BeginTransactionAsync()
     {

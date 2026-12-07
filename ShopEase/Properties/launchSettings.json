@@ -18,6 +18,19 @@
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
+    },
+    "microservices": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:7095;http://localhost:5240",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Services__Catalog__UseRemote": "true",
+        "Services__Basket__UseRemote": "true",
+        "Services__Ordering__UseRemote": "true",
+        "Services__Customer__UseRemote": "true"
+      }
     }
   }
 }

@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.Text.Json.Serialization;
 
 namespace ShopEase.Models;
 
@@ -8,6 +9,7 @@ public class OrderItem
 
     public int OrderId { get; set; }
 
+    [JsonIgnore]
     public Order? Order { get; set; }
 
     public int ProductId { get; set; }

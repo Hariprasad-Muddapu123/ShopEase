@@ -5,13 +5,13 @@ using ShopEase.Repositories.Interfaces;
 
 namespace ShopEase.Repositories;
 
-public class WishlistRepository(ApplicationDbContext context) : IWishlistRepository
+public class WishlistRepository(ICustomerDataContext context) : IWishlistRepository
 {
-    private readonly ApplicationDbContext _context = context;
+    private readonly ICustomerDataContext _context = context;
 
     public Task<List<WishlistItem>> GetByUserIdAsync(string userId)
     {
-        return _context.WishlistItems.AsNoTracking().Include(item => item.Product)
+        return _context.WishlistItems.AsNoTracking()
             .Where(item => item.UserId == userId).OrderByDescending(item => item.CreatedAtUtc)
             .ToListAsync();
     }

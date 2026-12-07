@@ -17,7 +17,10 @@ public static class DbInitializer
             ["Coffee Maker"] = "/images/products/coffee-maker.png"
         };
 
-    public static async Task SeedAsync( ApplicationDbContext context, RoleManager<IdentityRole> roleManager)
+    public static async Task SeedAsync(
+        ApplicationDbContext context,
+        RoleManager<IdentityRole> roleManager,
+        bool seedProducts = true)
     {
         string[] roles = ["Admin", "Customer"];
 
@@ -29,12 +32,22 @@ public static class DbInitializer
             }
         }
 
+        if (seedProducts)
+        {
+            await SeedProductsAsync(context);
+        }
+    }
+
+    public static async Task SeedProductsAsync(ICatalogDataContext context)
+    {
         var seededProductNames = ProductImages.Keys.ToList();
         var placeholderProducts = await context.Products
             .Where(product => seededProductNames.Contains(product.Name) &&
                               (product.ImageUrl.Contains("placehold.co") ||
-                               product.Name == "Laptop Backpack" ||
-                               product.Name == "Cotton T-Shirt"))
+                               (product.Name == "Laptop Backpack" &&
+                                product.ImageUrl == "/images/products/laptop-backpack.png") ||
+                               (product.Name == "Cotton T-Shirt" &&
+                                product.ImageUrl == "/images/products/cotton-tshirt.png")))
             .ToListAsync();
 
         foreach (var product in placeholderProducts)

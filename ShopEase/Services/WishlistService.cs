@@ -6,15 +6,27 @@ using ShopEase.Services.Results;
 
 namespace ShopEase.Services;
 
-public class WishlistService( IProductRepository productRepository, IWishlistRepository wishlistRepository, IUnitOfWork unitOfWork) : IWishlistService
+public class WishlistService( IProductService productService, IWishlistRepository wishlistRepository, IUnitOfWork unitOfWork) : IWishlistService
 {
-    private readonly IProductRepository _productRepository = productRepository;
+    private readonly IProductService _productService = productService;
     private readonly IWishlistRepository _wishlistRepository = wishlistRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
-    public Task<List<WishlistItem>> GetByUserIdAsync(string userId)
+    public async Task<List<WishlistItem>> GetByUserIdAsync(string userId)
     {
-        return _wishlistRepository.GetByUserIdAsync(userId);
+        var items = await _wishlistRepository.GetByUserIdAsync(userId);
+        var products = (await _productService.GetAllAsync())
+            .ToDictionary(product => product.Id);
+
+        foreach (var item in items)
+        {
+            if (products.TryGetValue(item.ProductId, out var product))
+            {
+                item.Product = product;
+            }
+        }
+
+        return items.Where(item => item.Product is not null).ToList();
     }
 
     public async Task<bool> IsWishlistedAsync(int productId, string userId)
@@ -24,7 +36,7 @@ public class WishlistService( IProductRepository productRepository, IWishlistRep
 
     public async Task<OperationResult> AddAsync(int productId, string userId)
     {
-        var product = await _productRepository.GetActiveByIdAsync(productId);
+        var product = await _productService.GetActiveByIdAsync(productId);
         if (product is null)
         {
             return OperationResult.Failure("This product is no longer available.");

@@ -10,9 +10,9 @@ public class CartController( ICartService cartService, IWishlistService wishlist
     private readonly ICartService _cartService = cartService;
     private readonly IWishlistService _wishlistService = wishlistService;
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View(_cartService.GetCart());
+        return View(await _cartService.GetCartAsync());
     }
 
     [HttpPost]
@@ -47,9 +47,9 @@ public class CartController( ICartService cartService, IWishlistService wishlist
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Remove(int productId)
+    public async Task<IActionResult> Remove(int productId)
     {
-        _cartService.Remove(productId);
+        await _cartService.RemoveAsync(productId);
         return RedirectToAction(nameof(Index));
     }
 
@@ -67,7 +67,7 @@ public class CartController( ICartService cartService, IWishlistService wishlist
         var result = await _wishlistService.AddAsync(productId, userId);
         if (result.Succeeded)
         {
-            _cartService.Remove(productId);
+            await _cartService.RemoveAsync(productId);
             TempData["SuccessMessage"] = "Product moved to your wishlist.";
         }
         else

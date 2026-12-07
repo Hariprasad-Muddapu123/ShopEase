@@ -3,5 +3,10 @@
     <File Path=".gitignore" />
   </Folder>
   <Project Path="ShopEase/ShopEase.csproj" />
+  <Project Path="ShopEase.BasketService/ShopEase.BasketService.csproj" />
+  <Project Path="ShopEase.CatalogService/ShopEase.CatalogService.csproj" />
+  <Project Path="ShopEase.CustomerService/ShopEase.CustomerService.csproj" />
+  <Project Path="ShopEase.OrderingService/ShopEase.OrderingService.csproj" />
+  <Project Path="ShopEase.Rollback/ShopEase.Rollback.csproj" />
   <Project Path="ShopEase.Tests/ShopEase.Tests.csproj" />
 </Solution>

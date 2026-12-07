@@ -6,15 +6,15 @@ namespace ShopEase.Services.Interfaces;
 
 public interface ICartService
 {
-    CartViewModel GetCart();
+    Task<CartViewModel> GetCartAsync();
 
-    IReadOnlyList<CartItem> GetItems();
+    Task<IReadOnlyList<CartItem>> GetItemsAsync();
 
     Task<CartOperationResult> AddAsync(int productId, int quantity);
 
     Task<CartOperationResult> UpdateAsync(int productId, int quantity);
 
-    void Remove(int productId);
+    Task RemoveAsync(int productId);
 
-    void Clear();
+    Task ClearAsync();
 }

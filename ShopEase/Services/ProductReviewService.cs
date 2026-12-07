@@ -6,11 +6,11 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Services;
 
-public class ProductReviewService( IProductRepository productRepository, IOrderRepository orderRepository, IProductReviewRepository productReviewRepository, 
+public class ProductReviewService( IProductService productService, IOrderService orderService, IProductReviewRepository productReviewRepository,
     IUnitOfWork unitOfWork) : IProductReviewService
 {
-    private readonly IProductRepository _productRepository = productRepository;
-    private readonly IOrderRepository _orderRepository = orderRepository;
+    private readonly IProductService _productService = productService;
+    private readonly IOrderService _orderService = orderService;
     private readonly IProductReviewRepository _productReviewRepository = productReviewRepository;
     private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
@@ -21,7 +21,7 @@ public class ProductReviewService( IProductRepository productRepository, IOrderR
 
     public Task<bool> CanReviewAsync(int productId, string userId)
     {
-        return _orderRepository.HasDeliveredProductAsync(userId, productId);
+        return _orderService.HasDeliveredProductAsync(userId, productId);
     }
 
     public async Task<OperationResult> SaveAsync( int productId,  string userId, ProductReviewInputViewModel review)
@@ -31,7 +31,7 @@ public class ProductReviewService( IProductRepository productRepository, IOrderR
             return OperationResult.Failure( "You can review this product only after its order is delivered.");
         }
 
-        var product = await _productRepository.GetActiveByIdAsync(productId);
+        var product = await _productService.GetActiveByIdAsync(productId);
         if (product is null)
         {
             return OperationResult.Failure("This product is no longer available for reviews.");

@@ -28,7 +28,7 @@ public class OrderServiceTests
         var unitOfWork = new FakeUnitOfWork();
         var service = new OrderService(
             orderRepository,
-            productRepository,
+            new LegacyRepositoryInventoryService(productRepository),
             unitOfWork);
 
         var result = await service.PlaceOrderAsync(
@@ -51,7 +51,9 @@ public class OrderServiceTests
         Assert.Equal(2999m, orderItem.Price);
         Assert.Equal(5998m, orderItem.Total);
         Assert.Equal(5998m, order.TotalAmount);
+        Assert.False(string.IsNullOrWhiteSpace(order.InventoryReservationId));
         Assert.Equal(1, unitOfWork.SaveCount);
+        Assert.Equal(1, unitOfWork.BeginCount);
         Assert.True(unitOfWork.Transaction.Committed);
         Assert.False(unitOfWork.Transaction.RolledBack);
     }
@@ -73,7 +75,7 @@ public class OrderServiceTests
         var unitOfWork = new FakeUnitOfWork();
         var service = new OrderService(
             orderRepository,
-            productRepository,
+            new LegacyRepositoryInventoryService(productRepository),
             unitOfWork);
 
         var result = await service.PlaceOrderAsync(
@@ -91,8 +93,9 @@ public class OrderServiceTests
         Assert.Contains("sufficient stock", result.ErrorMessage);
         Assert.Empty(orderRepository.Orders);
         Assert.Equal(0, unitOfWork.SaveCount);
+        Assert.Equal(0, unitOfWork.BeginCount);
         Assert.False(unitOfWork.Transaction.Committed);
-        Assert.True(unitOfWork.Transaction.RolledBack);
+        Assert.False(unitOfWork.Transaction.RolledBack);
     }
 
     [Fact]
@@ -131,7 +134,7 @@ public class OrderServiceTests
 
         var service = new OrderService(
             new OrderRepository(context),
-            new ProductRepository(context),
+            new InventoryService(context),
             new EfUnitOfWork(context));
 
         var result = await service.PlaceOrderAsync(
@@ -178,7 +181,7 @@ public class OrderServiceTests
 
         var service = new OrderService(
             orderRepository,
-            new FakeProductRepository(),
+            new LegacyRepositoryInventoryService(new FakeProductRepository()),
             new FakeUnitOfWork());
 
         var result = await service.GetOrderAsync(
@@ -205,7 +208,7 @@ public class OrderServiceTests
 
         var service = new OrderService(
             orderRepository,
-            new FakeProductRepository(),
+            new LegacyRepositoryInventoryService(new FakeProductRepository()),
             new FakeUnitOfWork());
 
         var orders = await service.GetOrdersForUserAsync("user-1");
@@ -245,7 +248,7 @@ public class OrderServiceTests
         var unitOfWork = new FakeUnitOfWork();
         var service = new OrderService(
             orderRepository,
-            new FakeProductRepository(product),
+            new LegacyRepositoryInventoryService(new FakeProductRepository(product)),
             unitOfWork);
 
         var result = await service.UpdateOrderStatusAsync(
@@ -271,7 +274,7 @@ public class OrderServiceTests
         var unitOfWork = new FakeUnitOfWork();
         var service = new OrderService(
             new FakeOrderRepository { AnyOrder = order },
-            new FakeProductRepository(),
+            new LegacyRepositoryInventoryService(new FakeProductRepository()),
             unitOfWork);
 
         var result = await service.UpdateOrderStatusAsync(
@@ -281,6 +284,45 @@ public class OrderServiceTests
         Assert.False(result.Succeeded);
         Assert.Equal(OrderStatuses.Delivered, order.Status);
         Assert.Equal(0, unitOfWork.SaveCount);
+        Assert.Equal(0, unitOfWork.BeginCount);
+        Assert.False(unitOfWork.Transaction.RolledBack);
+    }
+
+    [Fact]
+    public async Task UpdateOrderStatusAsync_WhenSaveFails_UndoesLegacyRestock()
+    {
+        var product = new Product
+        {
+            Id = 8,
+            Name = "Keyboard",
+            StockQuantity = 3,
+            IsActive = true
+        };
+        var order = new Order
+        {
+            Id = 24,
+            UserId = "user-1",
+            Status = OrderStatuses.Placed,
+            OrderItems =
+            [
+                new OrderItem
+                {
+                    ProductId = product.Id,
+                    Quantity = 2
+                }
+            ]
+        };
+        var unitOfWork = new FakeUnitOfWork { ThrowOnSave = true };
+        var service = new OrderService(
+            new FakeOrderRepository { AnyOrder = order },
+            new LegacyRepositoryInventoryService(new FakeProductRepository(product)),
+            unitOfWork);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.UpdateOrderStatusAsync(order.Id, OrderStatuses.Cancelled));
+
+        Assert.Equal(3, product.StockQuantity);
+        Assert.Equal(1, unitOfWork.BeginCount);
         Assert.True(unitOfWork.Transaction.RolledBack);
     }
 
@@ -332,6 +374,10 @@ public class OrderServiceTests
             OwnerLookupCount++;
             return Task.FromResult(OwnedOrder);
         }
+
+        public Task<Order?> FindByReservationPrefixAsync(string userId, string reservationPrefix) =>
+            Task.FromResult(Orders.FirstOrDefault(order => order.UserId == userId &&
+                order.InventoryReservationId?.StartsWith(reservationPrefix, StringComparison.Ordinal) == true));
 
         public Task<bool> HasDeliveredProductAsync(string userId, int productId)
         {
@@ -443,14 +489,27 @@ public class OrderServiceTests
     {
         public FakeTransaction Transaction { get; } = new();
 
+        public bool ThrowOnSave { get; init; }
+
+        public int BeginCount { get; private set; }
+
         public int SaveCount { get; private set; }
 
-        public Task<IUnitOfWorkTransaction> BeginTransactionAsync() =>
-            Task.FromResult<IUnitOfWorkTransaction>(Transaction);
+        public Task<IUnitOfWorkTransaction> BeginTransactionAsync()
+        {
+            BeginCount++;
+            return Task.FromResult<IUnitOfWorkTransaction>(Transaction);
+        }
 
         public Task<int> SaveChangesAsync()
         {
             SaveCount++;
+
+            if (ThrowOnSave)
+            {
+                throw new InvalidOperationException("The test save failed.");
+            }
+
             return Task.FromResult(1);
         }
     }

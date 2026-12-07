@@ -13,17 +13,17 @@ public class CartService( IHttpContextAccessor httpContextAccessor, IProductServ
     private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
     private readonly IProductService _productService = productService;
 
-    public CartViewModel GetCart()
+    public Task<CartViewModel> GetCartAsync()
     {
-        return new CartViewModel
+        return Task.FromResult(new CartViewModel
         {
             Items = ReadCart()
-        };
+        });
     }
 
-    public IReadOnlyList<CartItem> GetItems()
+    public Task<IReadOnlyList<CartItem>> GetItemsAsync()
     {
-        return ReadCart();
+        return Task.FromResult<IReadOnlyList<CartItem>>(ReadCart());
     }
 
     public async Task<CartOperationResult> AddAsync( int productId, int quantity)
@@ -103,16 +103,18 @@ public class CartService( IHttpContextAccessor httpContextAccessor, IProductServ
         return CartOperationResult.Success("Cart updated.");
     }
 
-    public void Remove(int productId)
+    public Task RemoveAsync(int productId)
     {
         var cart = ReadCart();
         cart.RemoveAll(item => item.ProductId == productId);
         SaveCart(cart);
+        return Task.CompletedTask;
     }
 
-    public void Clear()
+    public Task ClearAsync()
     {
         Session.Remove(CartSessionKey);
+        return Task.CompletedTask;
     }
 
     private ISession Session => _httpContextAccessor.HttpContext?.Session

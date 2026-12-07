@@ -43,5 +43,8 @@ public class Order
 
     public string Status { get; set; } = OrderStatuses.Placed;
 
+    [StringLength(100)]
+    public string? InventoryReservationId { get; set; }
+
     public List<OrderItem> OrderItems { get; set; } = [];
 }

@@ -5,9 +5,9 @@ using ShopEase.Repositories.Interfaces;
 
 namespace ShopEase.Repositories;
 
-public class SavedAddressRepository( ApplicationDbContext context) : ISavedAddressRepository
+public class SavedAddressRepository(ICustomerDataContext context) : ISavedAddressRepository
 {
-    private readonly ApplicationDbContext _context = context;
+    private readonly ICustomerDataContext _context = context;
 
     public Task<List<SavedAddress>> GetByUserIdAsync(string userId)
     {

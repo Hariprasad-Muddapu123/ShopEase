@@ -4,6 +4,8 @@ namespace ShopEase.ViewModels;
 
 public class CheckoutViewModel
 {
+    public Guid? CheckoutId { get; set; }
+
     [Required(ErrorMessage = "Customer name is required.")]
     [Display(Name = "Full Name")]
     public string CustomerName { get; set; } = string.Empty;

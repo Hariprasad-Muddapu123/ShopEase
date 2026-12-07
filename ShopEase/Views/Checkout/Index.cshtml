@@ -22,6 +22,7 @@
 
                     <form asp-action="Index" method="post">
                         @Html.AntiForgeryToken()
+                        <input asp-for="CheckoutId" type="hidden" />
 
                         <h5 class="fw-bold mb-3">
                             Customer Information
