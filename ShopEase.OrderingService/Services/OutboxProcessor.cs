@@ -3,6 +3,9 @@ using ShopEase.OrderingService.Data;
 
 namespace ShopEase.OrderingService.Services;
 
+/// <summary>
+/// Logs pending order events and marks them as processed in the ordering database.
+/// </summary>
 public sealed class OutboxProcessor(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxProcessor> logger) : BackgroundService

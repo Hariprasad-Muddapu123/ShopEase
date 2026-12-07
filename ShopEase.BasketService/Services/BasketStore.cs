@@ -27,6 +27,13 @@ public sealed class BasketStore(
             : JsonSerializer.Deserialize<List<CartItem>>(json) ?? [];
     }
 
+    /// <summary>
+    /// Runs one edit at a time for this basket within the current process.
+    /// </summary>
+    /// <typeparam name="TResult">The type of result the edit produces.</typeparam>
+    /// <param name="basketId">The ID of the basket to edit.</param>
+    /// <param name="mutation">Edits the items and returns both a result and a flag indicating whether to save them.</param>
+    /// <returns>The result of the edit, even when the items are left unsaved.</returns>
     public async Task<TResult> MutateAsync<TResult>(
         string basketId,
         Func<List<CartItem>, (TResult Result, bool Save)> mutation)

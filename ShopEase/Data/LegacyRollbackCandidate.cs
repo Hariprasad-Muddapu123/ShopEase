@@ -4,6 +4,9 @@ namespace ShopEase.Data;
 
 public sealed record RollbackSnapshots(string Mvc, string Catalog, string Ordering, string Customer);
 
+/// <summary>
+/// Builds a rollback database from an MVC snapshot and the tables owned by each service.
+/// </summary>
 public static class LegacyRollbackCandidate
 {
     // Parent tables precede child tables so inserts and reverse-order deletes respect foreign keys.

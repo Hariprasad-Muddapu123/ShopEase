@@ -41,6 +41,13 @@ public class OrderService : IOrderService
         return _orderRepository.HasDeliveredProductAsync(userId, productId);
     }
 
+    /// <summary>
+    /// Reserves stock and saves an order, or returns the existing order for a repeated checkout.
+    /// </summary>
+    /// <param name="userId">The customer placing the order.</param>
+    /// <param name="checkout">The delivery details and optional ID used to recognize a repeated checkout.</param>
+    /// <param name="cartItems">The product quantities and prices submitted at checkout.</param>
+    /// <returns>The order ID and whether the cart still matches it, or a failure result if the order cannot be placed.</returns>
     public async Task<PlaceOrderResult> PlaceOrderAsync( string userId, CheckoutViewModel checkout, IReadOnlyCollection<CartItem> cartItems)
     {
         // Retried checkouts share a prefix. Each submission owns a separate reservation
@@ -171,6 +178,12 @@ public class OrderService : IOrderService
         return canViewAllOrders ? _orderRepository.GetByIdAsync(orderId) : _orderRepository.GetByIdAndUserIdAsync(orderId, userId);
     }
 
+    /// <summary>
+    /// Changes an order's status. For cancellations, it restores stock and tries to undo that change if saving fails.
+    /// </summary>
+    /// <param name="orderId">The ID of the order to update.</param>
+    /// <param name="status">The requested order status.</param>
+    /// <returns>Success, or a failure result for a missing order, an invalid status change, or stock that could not be restored.</returns>
     public async Task<UpdateOrderStatusResult> UpdateOrderStatusAsync( int orderId, string status)
     {
         if (!OrderStatuses.All.Contains(status))

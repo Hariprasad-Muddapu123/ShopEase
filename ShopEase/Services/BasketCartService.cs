@@ -27,6 +27,9 @@ public sealed class BasketCartService(
         };
     }
 
+    /// <summary>
+    /// Imports the shopper's old session cart when the Basket service has no items for this session.
+    /// </summary>
     public async Task<IReadOnlyList<CartItem>> GetItemsAsync()
     {
         using var response = await _httpClient.GetAsync(BasketUri);

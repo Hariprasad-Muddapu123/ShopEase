@@ -12,6 +12,12 @@ public sealed class InventoryService(ICatalogDataContext context) : IInventorySe
 {
     private readonly ICatalogDataContext _context = context;
 
+    /// <summary>
+    /// Reserves stock and reuses an active reservation when a retry requests the same quantities.
+    /// </summary>
+    /// <param name="reservationId">The ID shared by retries of this reservation request.</param>
+    /// <param name="items">The products and quantities to reserve.</param>
+    /// <returns>The reserved product details, or a failure result if the request is invalid or stock is unavailable.</returns>
     public async Task<InventoryReservationResult> ReserveAsync(
         string reservationId,
         IReadOnlyCollection<InventoryRequestItem> items)

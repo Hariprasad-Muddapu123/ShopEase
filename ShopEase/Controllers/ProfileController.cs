@@ -8,6 +8,9 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
+/// <summary>
+/// Handles customer contact details, saved delivery addresses, and the default address for checkout.
+/// </summary>
 [Authorize]
 public class ProfileController( IProfileService profileService, UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager) : Controller
 {
@@ -15,6 +18,10 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
 
+    /// <summary>
+    /// Loads the signed-in customer's contact details for editing.
+    /// </summary>
+    /// <returns>The profile form, or a sign-in challenge if the profile is unavailable.</returns>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -22,6 +29,11 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return profile is null ? Challenge() : View(profile);
     }
 
+    /// <summary>
+    /// Updates the customer's name and phone number and refreshes their sign-in.
+    /// </summary>
+    /// <param name="profile">The name and phone number submitted by the customer.</param>
+    /// <returns>A redirect to the profile on success, or the form with validation or save errors.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(ProfileViewModel profile)
@@ -50,6 +62,10 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Lists the customer's saved delivery addresses.
+    /// </summary>
+    /// <returns>The address book page.</returns>
     [HttpGet]
     public async Task<IActionResult> Addresses()
     {
@@ -57,12 +73,21 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return View(addresses);
     }
 
+    /// <summary>
+    /// Opens the form for adding a delivery address.
+    /// </summary>
+    /// <returns>A new address form with the label set to Home.</returns>
     [HttpGet]
     public IActionResult CreateAddress()
     {
         return View(new SavedAddressViewModel { Label = "Home" });
     }
 
+    /// <summary>
+    /// Adds a delivery address to the customer's address book.
+    /// </summary>
+    /// <param name="address">The delivery address and default-address choice from the form.</param>
+    /// <returns>A redirect to the address book, or the form with validation or save errors.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CreateAddress(SavedAddressViewModel address)
@@ -83,6 +108,11 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return RedirectToAction(nameof(Addresses));
     }
 
+    /// <summary>
+    /// Loads one of the customer's saved addresses for editing.
+    /// </summary>
+    /// <param name="id">The saved address ID.</param>
+    /// <returns>The address form, or HTTP 404 if the address cannot be found for this customer.</returns>
     [HttpGet]
     public async Task<IActionResult> EditAddress(int id)
     {
@@ -95,6 +125,12 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return View(ToViewModel(address));
     }
 
+    /// <summary>
+    /// Saves changes to the customer's selected address.
+    /// </summary>
+    /// <param name="id">The saved address ID from the URL.</param>
+    /// <param name="address">The updated address details and default-address choice.</param>
+    /// <returns>A redirect to the address book, or the form with validation or save errors.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditAddress(int id, SavedAddressViewModel address)
@@ -117,6 +153,11 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return RedirectToAction(nameof(Addresses));
     }
 
+    /// <summary>
+    /// Selects the saved address to use by default at checkout.
+    /// </summary>
+    /// <param name="id">The ID of the address to use by default.</param>
+    /// <returns>A redirect to the address book with a success or error message.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetDefaultAddress(int id)
@@ -127,6 +168,11 @@ public class ProfileController( IProfileService profileService, UserManager<Appl
         return RedirectToAction(nameof(Addresses));
     }
 
+    /// <summary>
+    /// Removes a delivery address from the customer's address book.
+    /// </summary>
+    /// <param name="id">The ID of the saved address to remove.</param>
+    /// <returns>A redirect to the address book with a success or error message.</returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteAddress(int id)

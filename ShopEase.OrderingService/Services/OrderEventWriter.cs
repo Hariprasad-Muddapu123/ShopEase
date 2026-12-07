@@ -5,6 +5,9 @@ using ShopEase.Services.Interfaces;
 
 namespace ShopEase.OrderingService.Services;
 
+/// <summary>
+/// Queues events in the same transaction as the order change so both are saved together.
+/// </summary>
 public sealed class OrderEventWriter(OrderingDbContext context) : IOrderEventWriter
 {
     public Task AddOrderPlacedAsync(Order order) => AddAsync(

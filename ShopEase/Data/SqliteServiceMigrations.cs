@@ -7,6 +7,9 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace ShopEase.Data;
 
+/// <summary>
+/// Lets an existing service database adopt EF migrations if its schema matches the first migration.
+/// </summary>
 public static class SqliteServiceMigrations
 {
     public static async Task ApplyAsync(DbContext context)

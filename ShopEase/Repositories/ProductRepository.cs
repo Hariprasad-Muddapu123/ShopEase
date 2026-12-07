@@ -76,6 +76,9 @@ public class ProductRepository(ICatalogDataContext context) : IProductRepository
             .Where(product => productIds.Contains(product.Id)).ToListAsync();
     }
 
+    /// <summary>
+    /// Checks and deducts stock in one database update so concurrent purchases cannot claim the same units.
+    /// </summary>
     public async Task<bool> TryDecreaseStockAsync( int productId, int quantity)
     {
         if (quantity <= 0)

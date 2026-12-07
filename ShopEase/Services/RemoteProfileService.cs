@@ -9,6 +9,9 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Services;
 
+/// <summary>
+/// Uses the local Identity account to fill in a missing customer profile and keeps contact changes in sync.
+/// </summary>
 public sealed class RemoteProfileService(
     HttpClient httpClient,
     UserManager<ApplicationUser> userManager) : IProfileService

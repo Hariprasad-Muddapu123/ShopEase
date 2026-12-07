@@ -8,6 +8,9 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
+/// <summary>
+/// Handles registration, password and Google sign-in, and sign-out for the storefront.
+/// </summary>
 public class AccountController( SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager, IUserRoleService userRoleService) : Controller
 {
     private const string GoogleProvider = "Google";
@@ -18,6 +21,11 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly IUserRoleService _userRoleService = userRoleService;
 
+    /// <summary>
+    /// Opens the password sign-in form.
+    /// </summary>
+    /// <param name="returnUrl">The local page to open after sign-in.</param>
+    /// <returns>The sign-in form, or a redirect home if the shopper is already signed in.</returns>
     [HttpGet]
     [AllowAnonymous]
     public IActionResult Login(string? returnUrl = null)
@@ -33,6 +41,11 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         });
     }
 
+    /// <summary>
+    /// Signs the shopper in with their email and password.
+    /// </summary>
+    /// <param name="model">The email, password, remember-me choice, and return URL from the form.</param>
+    /// <returns>A redirect to the local return URL on success, or the sign-in form with an error.</returns>
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -71,6 +84,11 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         return View(model);
     }
 
+    /// <summary>
+    /// Opens the form for creating a customer account.
+    /// </summary>
+    /// <param name="returnUrl">The local page to open after registration.</param>
+    /// <returns>The registration form, or a redirect home if the shopper is already signed in.</returns>
     [HttpGet]
     [AllowAnonymous]
     public IActionResult Register(string? returnUrl = null)
@@ -86,6 +104,11 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         });
     }
 
+    /// <summary>
+    /// Creates a customer account and signs the new customer in.
+    /// </summary>
+    /// <param name="model">The name, email, password details, and return URL from the form.</param>
+    /// <returns>A redirect to the local return URL on success, or the registration form with errors.</returns>
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -141,6 +164,12 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         return LocalRedirect(model.ReturnUrl);
     }
 
+    /// <summary>
+    /// Starts sign-in with Google.
+    /// </summary>
+    /// <param name="provider">The requested sign-in provider.</param>
+    /// <param name="returnUrl">The local page to open after sign-in.</param>
+    /// <returns>A Google sign-in challenge, or HTTP 400 if the provider is unsupported.</returns>
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
@@ -158,6 +187,12 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         return Challenge(properties, GoogleProvider);
     }
 
+    /// <summary>
+    /// Completes Google sign-in, creating or linking a local account when needed.
+    /// </summary>
+    /// <param name="returnUrl">The local page to open after sign-in.</param>
+    /// <param name="remoteError">The error reported by the external provider, if any.</param>
+    /// <returns>A redirect to the local return URL on success, or back to sign-in if authentication fails.</returns>
     [HttpGet]
     [AllowAnonymous]
     public async Task<IActionResult> ExternalLoginCallback( string? returnUrl = null, string? remoteError = null)
@@ -285,6 +320,10 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         return LocalRedirect(returnUrl);
     }
 
+    /// <summary>
+    /// Ends the shopper's sign-in session.
+    /// </summary>
+    /// <returns>A redirect to the home page.</returns>
     [HttpPost]
     [Authorize]
     [ValidateAntiForgeryToken]
@@ -294,6 +333,10 @@ public class AccountController( SignInManager<ApplicationUser> signInManager, Us
         return RedirectToAction("Index", "Home");
     }
 
+    /// <summary>
+    /// Explains that the current account cannot access the requested page.
+    /// </summary>
+    /// <returns>The access-denied page.</returns>
     [HttpGet]
     public IActionResult AccessDenied()
     {

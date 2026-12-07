@@ -8,6 +8,9 @@ using ShopEase.ViewModels;
 
 namespace ShopEase.Controllers;
 
+/// <summary>
+/// Handles the checkout form, order submission, and confirmation for signed-in shoppers.
+/// </summary>
 [Authorize]
 public class CheckoutController(
     ICartService cartService,
@@ -20,6 +23,10 @@ public class CheckoutController(
     private readonly IOrderService _orderService = orderService;
     private readonly IProfileService _profileService = profileService;
 
+    /// <summary>
+    /// Prepares the checkout form using saved delivery details when available.
+    /// </summary>
+    /// <returns>The checkout form, a redirect to the cart if it is empty, or a sign-in challenge if the user ID is missing.</returns>
     [HttpGet]
     public async Task<IActionResult> Index()
     {
@@ -43,6 +50,14 @@ public class CheckoutController(
         return View(checkout);
     }
 
+    /// <summary>
+    /// Places the order or retrieves a previously placed order when the shopper retries.
+    /// </summary>
+    /// <param name="checkout">The submitted contact details, delivery address, and checkout ID.</param>
+    /// <returns>
+    /// A redirect to confirmation on success. An unsuccessful checkout shows the form with errors or redirects to a fresh form.
+    /// A missing user ID triggers a sign-in challenge.
+    /// </returns>
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(CheckoutViewModel checkout)
@@ -115,6 +130,11 @@ public class CheckoutController(
         return RedirectToAction( nameof(Confirmation), new { orderId = result.OrderId });
     }
 
+    /// <summary>
+    /// Shows a placed order to its owner or an administrator.
+    /// </summary>
+    /// <param name="orderId">The ID of the order to display.</param>
+    /// <returns>The confirmation page, HTTP 404 if the order is missing or inaccessible, or a sign-in challenge if the user ID is missing.</returns>
     [HttpGet]
     public async Task<IActionResult> Confirmation(int orderId)
     {

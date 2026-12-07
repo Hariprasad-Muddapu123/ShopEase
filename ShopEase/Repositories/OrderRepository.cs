@@ -36,6 +36,12 @@ public class OrderRepository(IOrderingDataContext context) : IOrderRepository
             .FirstOrDefaultAsync(order => order.Id == orderId && order.UserId == userId);
     }
 
+    /// <summary>
+    /// Finds a saved order when the same customer retries checkout.
+    /// </summary>
+    /// <param name="userId">The customer who submitted the checkout.</param>
+    /// <param name="reservationPrefix">The part of the reservation ID shared by all attempts at this checkout.</param>
+    /// <returns>The order and its items, or null if no matching order has been saved.</returns>
     public Task<Order?> FindByReservationPrefixAsync(string userId, string reservationPrefix) =>
         _context.Orders.AsNoTracking().Include(order => order.OrderItems)
             .FirstOrDefaultAsync(order => order.UserId == userId &&
